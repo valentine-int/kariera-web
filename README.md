@@ -2,7 +2,7 @@
 
 KARIERA adalah prototype platform pengembangan karier dan kompetensi untuk membantu mahasiswa mengenali skill gap, memahami kompetensi yang dibutuhkan role tujuan, merencanakan pembelajaran, membangun portofolio, dan mengeksplorasi peluang kerja.
 
-> **Status:** Prototype frontend dalam pengembangan. Checkpoint implementasi terakhir mencakup foundation, UI/layout, landing page, autentikasi demo, onboarding, dashboard, Skill Gap Analysis, Competency Mapping, serta Learning Path & Learning Recommendation (`/belajar`).
+> **Status:** Prototype frontend lengkap untuk demonstrasi alur end-to-end. Seluruh halaman inti mahasiswa (`Dashboard`, `Skill Gap`, `Kompetensi`, `Belajar`, `Portofolio`, `Profil Publik`, `Karier`, `Lowongan`, `Pengaturan`) beserta placeholder multi-peran dan halaman `403`/`404` telah diimplementasikan.
 
 ## Daftar Isi
 - [Tujuan](#tujuan-project)
@@ -37,12 +37,13 @@ KARIERA bertujuan membantu pengguna:
 | Dashboard | Readiness, skill gap, progres belajar, dan job match demo | Selesai |
 | Skill Gap Analysis | Perbandingan skill dengan kebutuhan role | Selesai |
 | Competency Mapping | Radar, heatmap, daftar kompetensi, detail skill | Selesai |
-| Learning Path & Recommendation | Rekomendasi belajar berdasarkan skill gap, timeline 3 fase, status & urutan | Selesai |
-| Portfolio & Public Profile | CRUD portofolio dan halaman publik | Belum dikerjakan |
-| Career Tracking | Goal, milestone, dan application tracker | Belum dikerjakan |
-| Job Matching | Daftar/detail lowongan dan penjelasan kecocokan | Belum dikerjakan sebagai halaman lengkap |
-| Dashboard multi-peran | Dashboard universitas dan perusahaan | Ditunda/placeholder untuk MVP |
-| Polish & Deployment | Audit aksesibilitas, performa, SEO, responsivitas, deploy | Belum selesai |
+| Learning Path & Recommendation | Rekomendasi belajar berdasarkan skill gap, timeline 3 fase, jadwal mingguan, status & urutan (`/belajar`) | Selesai |
+| Portfolio & Public Profile | CRUD portofolio 5 tipe, meter kelengkapan, saran AI lokal, dan halaman publik `/u/[username]` | Selesai |
+| Career Tracking | Goal & milestone, kanban lamaran 6 kolom, aktivitas, dan grafik (`/karier`) | Selesai |
+| Job Matching | Daftar & detail lowongan, filter query string, hampir cocok, simpan & lamar (`/lowongan`, `/lowongan/[id]`) | Selesai |
+| Pengaturan & Manajemen Data | Profil, preferensi, tema terang/gelap, ekspor JSON, reset demo, hapus akun (`/pengaturan`) | Selesai |
+| Dashboard multi-peran | Halaman placeholder `/universitas` dan `/perusahaan` ("Segera hadir") serta halaman `403`/`404` | Selesai (placeholder MVP) |
+| Polish & Deployment | Audit aksesibilitas, performa, SEO, responsivitas, deploy | Siap uji demo lokal (deploy belum dilakukan) |
 
 Status ini merujuk pada implementasi prototype di repository, bukan klaim bahwa seluruh ruang lingkup PRD telah selesai.
 
@@ -96,21 +97,31 @@ kariera-web/
 │   │   ├── (app)/
 │   │   │   ├── belajar/
 │   │   │   ├── dashboard/
+│   │   │   ├── karier/
+│   │   │   ├── kompetensi/
+│   │   │   ├── lowongan/
+│   │   │   ├── pengaturan/
+│   │   │   ├── perusahaan/
+│   │   │   ├── portofolio/
 │   │   │   ├── skill-gap/
-│   │   │   └── kompetensi/
+│   │   │   └── universitas/
 │   │   ├── (auth)/
 │   │   │   ├── masuk/
 │   │   │   └── daftar/
+│   │   ├── 403/
 │   │   ├── onboarding/
+│   │   ├── u/[username]/
 │   │   ├── layout.tsx
+│   │   ├── not-found.tsx
 │   │   └── page.tsx
 │   ├── components/
 │   │   ├── charts/
 │   │   ├── layout/
 │   │   ├── learning/
+│   │   ├── portfolio/
 │   │   └── ui/
 │   ├── data/                    # JSON seed data
-│   ├── lib/                     # Scoring, matching, learning-path, mock-ai, store, storage, helpers
+│   ├── lib/                     # Scoring, matching, recommend, learning-path, portfolio, mock-ai, store, storage, helpers
 │   └── types/
 ├── tests/
 ├── package.json
@@ -121,11 +132,14 @@ Ini adalah struktur ringkas. Periksa direktori `src/` untuk melihat seluruh file
 
 ## Data Demo dan Batasan Prototype
 Versi saat ini menggunakan:
-- JSON seed data di repository.
+- JSON seed data di repository (17 skill, 3 peran, 16 kursus, 6 lowongan).
 - Zustand untuk state aplikasi.
-- `localStorage` untuk penyimpanan data lokal browser.
+- `localStorage` untuk penyimpanan data lokal browser (`kariera_app_state_v1` beserta kunci tersinkronisasi `portfolioItems`, `applications`, `goals`, `activities`, dan `learningPaths`).
 - Scoring dan matching deterministik.
-- Akun demo melalui tombol **Coba Demo**.
+- **Simulasi fitur AI lokal** melalui `src/lib/mock-ai.ts` (jeda simulasi, hasil deterministik berbasis data pengguna, tanpa API key/LLM eksternal, ditandai badge `"Ringkasan dibuat tanpa AI"`).
+
+### Daftar Akun Demo
+- **Rani Puspita** (`rani@demo.kariera.id`, username publik: `rani-puspita`, Universitas: UPNVJ S1 Informatika Semester 6, Peran utama: `R01 Frontend Developer`, skor awal `62`, skor kecocokan `J01` = `84`, 3 snapshot, 1 jalur belajar progres `40%`, 3 item portofolio, 2 lamaran, 6 aktivitas, streak `4` hari) — dapat diakses langsung melalui tombol **Coba Demo** atau dipulihkan lewat **Reset data demo**.
 
 Batasan:
 - Belum menggunakan backend atau database.
@@ -153,11 +167,11 @@ npm run build
 | `npm run test` | Menjalankan unit test |
 | `npm run build` | Memastikan production build berhasil |
 
-Hasil terakhir yang dilaporkan pada checkpoint M5 (Learning Path & Learning Recommendation):
+Hasil terakhir yang dilaporkan setelah penyelesaian seluruh alur halaman:
 - ESLint: lolos.
 - TypeScript typecheck: lolos.
-- Unit test: 19/19 lolos (`tests/scoring.test.ts`, `tests/matching.test.ts`, `tests/learning-path.test.ts`).
-- Production build: lolos.
+- Unit test: 25/25 lolos (`tests/scoring.test.ts`, `tests/matching.test.ts`, `tests/learning-path.test.ts`, `tests/platform-flows.test.ts`).
+- Production build: lolos (19 rute terkompilasi).
 
 Jalankan ulang seluruh pemeriksaan setelah ada perubahan kode; hasil di atas bukan jaminan untuk perubahan berikutnya.
 
@@ -169,10 +183,10 @@ Jalankan ulang seluruh pemeriksaan setelah ada perubahan kode; hasil di atas buk
 |---|---|---|
 | M0 — Fondasi | Setup, design tokens, layout dasar, seed data, types, scoring, tests | Fondasi selesai |
 | M1 — Inti | Landing, auth demo, onboarding, dashboard, Skill Gap, Kompetensi (F0–F3) | Fitur inti yang tercantum sudah diimplementasikan |
-| M2 — Belajar & Portofolio | Learning recommendation/path, portofolio, halaman publik (F4–F5) | Sebagian selesai (Belajar `/belajar` selesai; Portofolio & Halaman Publik belum selesai) |
-| M3 — Karier & Lowongan | Career tracker dan job matching (F6–F7) | Belum selesai |
-| M4 — Multi-peran | Dashboard universitas dan perusahaan (F8–F9) | Ditunda untuk demo MVP; route placeholder mengikuti keputusan build |
-| M5 — Polish & Deploy | Aksesibilitas, performa, empty/error state, SEO, uji responsif, deployment Vercel, dokumentasi | Belum selesai |
+| M2 — Belajar & Portofolio | Learning recommendation/path, portofolio, halaman publik (F4–F5) | Selesai (`/belajar`, `/portofolio`, `/u/[username]`) |
+| M3 — Karier & Lowongan | Career tracker dan job matching (F6–F7) | Selesai (`/karier`, `/lowongan`, `/lowongan/[id]`) |
+| M4 — Multi-peran | Dashboard universitas dan perusahaan (F8–F9) | Placeholder MVP (`/universitas`, `/perusahaan` menampilkan "Segera hadir") |
+| M5 — Polish & Deploy | Aksesibilitas, performa, empty/error state, SEO, uji responsif, deployment Vercel, dokumentasi | Uji build, lint, typecheck, dan unit test lokal lulus; deployment eksternal belum dilakukan |
 
 ### Pemetaan label kerja yang sempat digunakan
 
@@ -184,9 +198,10 @@ Selama pengerjaan, label M0, M2, M3, M4, dan M5 pernah dipakai sebagai pemecahan
 | M2 — UI Components & App Layout | Penyelesaian komponen/layout yang termasuk PRD M0 — Fondasi |
 | M3 — Landing, Auth, Onboarding, Dashboard | Bagian dari PRD M1 — Inti |
 | M4 — Skill Gap & Competency Mapping | Melengkapi cakupan PRD M1 — Inti |
-| M5 — Learning Path & Recommendation | Bagian modul Belajar pada PRD M2 — Belajar & Portofolio; Portofolio & Halaman Publik masih harus dikerjakan |
+| M5 — Learning Path & Recommendation | Bagian modul Belajar pada PRD M2 — Belajar & Portofolio |
+| Lanjutan — Seluruh Sisa Halaman | Melengkapi PRD M2 (Portofolio & Profil Publik), PRD M3 (Karier & Lowongan), Pengaturan, serta placeholder M4 dan halaman 403/404 |
 
-Dengan demikian, berdasarkan laporan implementasi yang tersedia, posisi project secara resmi adalah **PRD M0 dan PRD M1 selesai, sedangkan PRD M2 — Belajar & Portofolio sedang berjalan** (fitur Belajar selesai, Portofolio dan Halaman Publik berikutnya).
+Dengan demikian, seluruh alur demonstrasi frontend dari awal hingga akhir (PRD M0–M3 dan placeholder M4) telah selesai diimplementasikan dan siap didemokan secara lokal.
 
 
 ## Workflow Git

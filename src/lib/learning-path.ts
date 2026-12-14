@@ -531,6 +531,7 @@ export function getRecommendedCoursesForRole(params: {
   resources?: Resource[];
   portfolio?: PortfolioItem[];
   activePath?: LearningPath | null;
+  includeAllCatalog?: boolean;
 }): RecommendedCourseEntry[] {
   const {
     role,
@@ -539,6 +540,7 @@ export function getRecommendedCoursesForRole(params: {
     resources = RESOURCES,
     portfolio = [],
     activePath = null,
+    includeAllCatalog = false,
   } = params;
 
   const analysis = calculateGapAnalysis({
@@ -564,22 +566,32 @@ export function getRecommendedCoursesForRole(params: {
       .filter((g): g is SkillGapItem => Boolean(g))
       .sort((a, b) => b.weightedGap - a.weightedGap);
 
-    if (coveredGapSkills.length === 0) continue;
+    if (coveredGapSkills.length === 0 && !includeAllCatalog) continue;
 
-    const maxWeightedGap = coveredGapSkills[0].weightedGap;
+    const maxWeightedGap = coveredGapSkills[0]?.weightedGap ?? 0;
     const totalCoveredWeightedGap = coveredGapSkills.reduce(
       (sum, g) => sum + g.weightedGap,
       0
     );
+    const primarySkillId =
+      coveredGapSkills[0]?.skillId ?? resource.skills[0]?.skillId ?? "";
+    const reason =
+      coveredGapSkills.length > 0
+        ? buildRecommendationReason(resource, coveredGapSkills)
+        : `Materi katalog untuk penguatan ${
+            resource.skills
+              .map((s) => skillMap[s.skillId]?.name ?? s.skillId)
+              .join(", ") || resource.title
+          }.`;
 
     entries.push({
       resource,
-      primarySkillId: coveredGapSkills[0].skillId,
+      primarySkillId,
       coveredGapSkills,
       maxWeightedGap,
       totalCoveredWeightedGap,
       difficulty: getCourseDifficulty(resource),
-      reason: buildRecommendationReason(resource, coveredGapSkills),
+      reason,
       inActivePath: pathResourceIds.has(resource.id),
     });
   }

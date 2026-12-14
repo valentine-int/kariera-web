@@ -2,16 +2,20 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Compass,
   Sparkles,
   Target,
 } from "lucide-react";
-import { ComposePathDialog, type ComposePathConfig } from "@/components/learning/compose-path-dialog";
+import {
+  ComposePathDialog,
+  type ComposePathConfig,
+} from "@/components/learning/compose-path-dialog";
 import { CourseRecommendations } from "@/components/learning/course-recommendations";
 import { LearningSummaryCards } from "@/components/learning/learning-summary-cards";
 import { LearningTimeline } from "@/components/learning/learning-timeline";
@@ -26,6 +30,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
@@ -38,21 +50,29 @@ import {
 } from "@/lib/data";
 import {
   assignCoursePhase,
-  buildLearningPath,
   calculateLearningProgress,
   getMissingCourseSkills,
   getRecommendedCoursesForRole,
   type RecommendedCourseEntry,
 } from "@/lib/learning-path";
 import { buildDeterministicLearningNarrative } from "@/lib/mock-ai";
+import { recommendLearningPath } from "@/lib/recommend";
 import { calculateGapAnalysis } from "@/lib/scoring";
 import { useKarieraStore } from "@/lib/store";
-import type {
-  LearningItemStatus,
-  LearningPathItem,
-} from "@/types";
+import type { LearningItemStatus, LearningPathItem } from "@/types";
+
+interface PendingCompletionPrompt {
+  itemId: string;
+  resourceTitle: string;
+  skillId: string;
+  skillName: string;
+  currentLevel: number;
+  boostedLevel: number;
+  hasEvidence: boolean;
+}
 
 function BelajarContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
   const { toast } = useToast();
@@ -72,6 +92,9 @@ function BelajarContent() {
   const updateLearningPathItems = useKarieraStore(
     (s) => s.updateLearningPathItems
   );
+  const updateLearningHoursPerWeek = useKarieraStore(
+    (s) => s.updateLearningHoursPerWeek
+  );
   const addCourseToLearningPath = useKarieraStore(
     (s) => s.addCourseToLearningPath
   );
@@ -88,9 +111,13 @@ function BelajarContent() {
     );
   }, [learningPaths, activeLearningPathId]);
 
+  const lastSnapshot = snapshots[snapshots.length - 1] ?? null;
+
   const [selectedRoleId, setSelectedRoleId] = React.useState<string>("R01");
   const [composeOpen, setComposeOpen] = React.useState(false);
   const [isComposing, setIsComposing] = React.useState(false);
+  const [pendingCompletion, setPendingCompletion] =
+    React.useState<PendingCompletionPrompt | null>(null);
   const composingTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -102,10 +129,14 @@ function BelajarContent() {
       setSelectedRoleId(activeLearningPath.roleId);
       return;
     }
+    if (lastSnapshot && ROLE_MAP[lastSnapshot.roleId]) {
+      setSelectedRoleId(lastSnapshot.roleId);
+      return;
+    }
     if (user?.primaryRoleId && ROLE_MAP[user.primaryRoleId]) {
       setSelectedRoleId(user.primaryRoleId);
     }
-  }, [queryRoleId, activeLearningPath, user?.primaryRoleId]);
+  }, [queryRoleId, activeLearningPath, lastSnapshot, user?.primaryRoleId]);
 
   React.useEffect(() => {
     return () => {
@@ -175,28 +206,33 @@ function BelajarContent() {
     [selectedRole, skills, portfolio, isPathMatchingSelectedRole, displayedPath]
   );
 
-  const narrative = React.useMemo(() => {
-    if (!displayedPath || !isPathMatchingSelectedRole) return null;
-    if (displayedPath.narrativeSummary) {
-      const computed = buildDeterministicLearningNarrative({
+  const allCatalogRecommendations = React.useMemo(
+    () =>
+      getRecommendedCoursesForRole({
         role: selectedRole,
-        path: displayedPath,
         userSkills: skills,
         skillMap: SKILL_MAP,
+        resources: RESOURCES,
         portfolio,
-      });
-      return {
-        summary: displayedPath.narrativeSummary,
-        highlights: computed.highlights,
-      };
-    }
-    return buildDeterministicLearningNarrative({
+        activePath: isPathMatchingSelectedRole ? displayedPath : null,
+        includeAllCatalog: true,
+      }),
+    [selectedRole, skills, portfolio, isPathMatchingSelectedRole, displayedPath]
+  );
+
+  const narrative = React.useMemo(() => {
+    if (!displayedPath || !isPathMatchingSelectedRole) return null;
+    const computed = buildDeterministicLearningNarrative({
       role: selectedRole,
       path: displayedPath,
       userSkills: skills,
       skillMap: SKILL_MAP,
       portfolio,
     });
+    return {
+      summary: displayedPath.narrativeSummary ?? computed.summary,
+      highlights: computed.highlights,
+    };
   }, [
     displayedPath,
     isPathMatchingSelectedRole,
@@ -227,7 +263,7 @@ function BelajarContent() {
       [...snapshots].reverse().find((s) => s.roleId === targetRole.id)?.id;
 
     composingTimerRef.current = window.setTimeout(() => {
-      const generated = buildLearningPath({
+      const generated = recommendLearningPath({
         role: targetRole,
         userSkills: skills,
         skillMap: SKILL_MAP,
@@ -264,7 +300,38 @@ function BelajarContent() {
 
   const handleStatusChange = (itemId: string, status: LearningItemStatus) => {
     if (!displayedPath) return;
-    updateLearningItemStatus(displayedPath.id, itemId, status);
+    const item = displayedPath.items.find((it) => it.id === itemId);
+    if (!item) return;
+
+    if (status === "Selesai" && item.status !== "Selesai") {
+      const resource = RESOURCE_MAP[item.resourceId];
+      const skillName = SKILL_MAP[item.skillId]?.name ?? item.skillId;
+      const currentLevel = skills[item.skillId]?.selfLevel ?? 0;
+      const hasEvidence =
+        portfolio.some((pf) => pf.skillIds.includes(item.skillId)) ||
+        typeof skills[item.skillId]?.quizLevel === "number";
+      const targetLevel = resource
+        ? hasEvidence
+          ? resource.levelTo
+          : Math.max(0, resource.levelTo - 1)
+        : currentLevel;
+      const boostedLevel = Math.max(currentLevel, targetLevel);
+
+      if (boostedLevel > currentLevel) {
+        setPendingCompletion({
+          itemId,
+          resourceTitle: resource?.title ?? item.resourceId,
+          skillId: item.skillId,
+          skillName,
+          currentLevel,
+          boostedLevel,
+          hasEvidence,
+        });
+        return;
+      }
+    }
+
+    updateLearningItemStatus(displayedPath.id, itemId, status, false);
     toast({
       title: "Status belajar diperbarui",
       description:
@@ -273,6 +340,26 @@ function BelajarContent() {
           : `Materi ditandai ${status} dan progres diperbarui.`,
       variant: status === "Selesai" ? "success" : "default",
     });
+  };
+
+  const handleConfirmCompletionBoost = (applyBoost: boolean) => {
+    if (!displayedPath || !pendingCompletion) return;
+    updateLearningItemStatus(
+      displayedPath.id,
+      pendingCompletion.itemId,
+      "Selesai",
+      applyBoost
+    );
+    toast({
+      title: applyBoost
+        ? "Materi selesai & level skill naik"
+        : "Materi ditandai selesai",
+      description: applyBoost
+        ? `${pendingCompletion.skillName} diperbarui ke level ${pendingCompletion.boostedLevel}.`
+        : "Progres belajar berhasil diperbarui.",
+      variant: "success",
+    });
+    setPendingCompletion(null);
   };
 
   const handleUpdateItems = (items: LearningPathItem[]) => {
@@ -328,6 +415,30 @@ function BelajarContent() {
     return <PageSkeleton />;
   }
 
+  // When opened directly without any analysis snapshot or learning path
+  if (snapshots.length === 0 && !queryRoleId && !activeLearningPath) {
+    return (
+      <div className="space-y-6">
+        <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
+          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            Belajar
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Rekomendasi jalur belajar akan disusun otomatis berdasarkan hasil
+            analisis Skill Gap kamu.
+          </p>
+        </section>
+
+        <EmptyState
+          title="Belum ada hasil analisis Skill Gap"
+          description="Jalankan analisis Skill Gap terlebih dahulu agar sistem dapat memetakan prioritas belajar yang sesuai."
+          actionLabel="Buka Analisis Skill Gap"
+          onAction={() => router.push("/skill-gap")}
+        />
+      </div>
+    );
+  }
+
   const effectiveHoursPerWeek =
     (isPathMatchingSelectedRole ? displayedPath?.hoursPerWeek : undefined) ??
     user?.preferences.hoursPerWeek ??
@@ -356,14 +467,14 @@ function BelajarContent() {
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Badge variant="outline">
-              Role tujuan: {selectedRole.name}
-            </Badge>
+            <Badge variant="outline">Role tujuan: {selectedRole.name}</Badge>
             <Badge variant="soft">
               Readiness score: {analysis.readinessScore} ({analysis.scoreLabel})
             </Badge>
             <Badge variant={analysis.missingCount > 0 ? "warning" : "success"}>
-              {analysis.missingCount} skill perlu ditingkatkan
+              {analysis.missingCount > 0
+                ? `${analysis.missingCount} skill perlu ditingkatkan`
+                : "Tidak ada gap yang perlu ditutup"}
             </Badge>
           </div>
         </div>
@@ -382,6 +493,30 @@ function BelajarContent() {
               ))}
             </Select>
           </div>
+
+          {isPathMatchingSelectedRole && displayedPath ? (
+            <div className="min-w-[165px]">
+              <Select
+                aria-label="Jam belajar per minggu"
+                value={String(displayedPath.hoursPerWeek)}
+                onChange={(e) => {
+                  const nextHours = Number(e.target.value);
+                  updateLearningHoursPerWeek(displayedPath.id, nextHours);
+                  toast({
+                    title: "Jam belajar diperbarui",
+                    description: `Estimasi penyelesaian disesuaikan untuk ${nextHours} jam/minggu.`,
+                    variant: "default",
+                  });
+                }}
+              >
+                {[2, 4, 6, 8, 10, 12, 16].map((hr) => (
+                  <option key={hr} value={String(hr)}>
+                    {hr} jam/minggu
+                  </option>
+                ))}
+              </Select>
+            </div>
+          ) : null}
 
           <Button
             type="button"
@@ -459,7 +594,10 @@ function BelajarContent() {
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                   <div>
                     <CardTitle className="flex items-center gap-2">
-                      <Target className="h-5 w-5 text-primary" aria-hidden="true" />
+                      <Target
+                        className="h-5 w-5 text-primary"
+                        aria-hidden="true"
+                      />
                       Ringkasan Jalur Pembelajaran
                     </CardTitle>
                     <CardDescription>
@@ -492,7 +630,13 @@ function BelajarContent() {
             ) : null}
 
             {/* C. Timeline Learning Path (3 Fase) */}
-            {isPathMatchingSelectedRole && displayedPath ? (
+            {analysis.missingCount === 0 ? (
+              <EmptyState
+                title="Tidak ada gap yang perlu ditutup"
+                description={`Seluruh kompetensi pada ${selectedRole.name} sudah memenuhi standar. Kamu siap meninjau lowongan atau menambah bukti portofolio.`}
+                icon={<CheckCircle2 className="h-7 w-7 text-success" />}
+              />
+            ) : isPathMatchingSelectedRole && displayedPath ? (
               displayedPath.items.length > 0 ? (
                 <LearningTimeline
                   learningPath={displayedPath}
@@ -501,8 +645,8 @@ function BelajarContent() {
                 />
               ) : (
                 <EmptyState
-                  title={`Semua skill pada ${selectedRole.name} sudah terpenuhi`}
-                  description="Tidak ada skill gap yang tersisa untuk dijadwalkan. Kamu dapat mengeksplorasi peran lain atau meninjau kesiapan di halaman Skill Gap."
+                  title="Tidak ada gap yang perlu ditutup"
+                  description="Tidak ada skill gap yang tersisa untuk dijadwalkan."
                   icon={<Compass className="h-7 w-7" />}
                 />
               )
@@ -518,6 +662,7 @@ function BelajarContent() {
             {/* D. Rekomendasi Materi */}
             <CourseRecommendations
               recommendations={recommendations}
+              allCatalogRecommendations={allCatalogRecommendations}
               activePath={isPathMatchingSelectedRole ? displayedPath : null}
               initialQuery={querySearch}
               onStatusChangeForCourse={handleStatusChangeForCourse}
@@ -570,6 +715,62 @@ function BelajarContent() {
         }
         onConfirm={handleConfirmCompose}
       />
+
+      {/* Completion Confirmation Dialog for Skill Level Boost */}
+      <Dialog
+        open={Boolean(pendingCompletion)}
+        onOpenChange={(open) => {
+          if (!open) setPendingCompletion(null);
+        }}
+      >
+        <DialogContent onClose={() => setPendingCompletion(null)}>
+          <DialogHeader>
+            <DialogTitle>Konfirmasi Penyelesaian Materi</DialogTitle>
+            <DialogDescription>
+              Kamu menandai{" "}
+              <strong className="text-foreground">
+                {pendingCompletion?.resourceTitle}
+              </strong>{" "}
+              sebagai selesai.
+            </DialogDescription>
+          </DialogHeader>
+
+          {pendingCompletion ? (
+            <div className="rounded-2xl border border-border bg-primary-soft/45 p-4 text-sm">
+              <p className="font-semibold text-foreground">
+                Naikkan level skill {pendingCompletion.skillName}?
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Level saat ini: <strong>{pendingCompletion.currentLevel}</strong>{" "}
+                → Rekomendasi level baru:{" "}
+                <strong className="text-primary">
+                  {pendingCompletion.boostedLevel}
+                </strong>{" "}
+                {pendingCompletion.hasEvidence
+                  ? "(didukung bukti portofolio/kuis sehingga mencapai target penuh kursus)."
+                  : "(tanpa bukti portofolio/kuis mencapai level maksimal - 1)."}
+              </p>
+            </div>
+          ) : null}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleConfirmCompletionBoost(false)}
+            >
+              Tandai selesai saja
+            </Button>
+            <Button
+              type="button"
+              onClick={() => handleConfirmCompletionBoost(true)}
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              Selesai &amp; naikkan level
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -27,6 +27,7 @@ import {
   getLearningStatusLabel,
   type RecommendedCourseEntry,
 } from "@/lib/learning-path";
+import { getEffectiveResourceHours } from "@/lib/recommend";
 import { cn, formatCurrencyIDR } from "@/lib/utils";
 import type {
   CourseDifficultyLevel,
@@ -36,6 +37,7 @@ import type {
 
 interface CourseRecommendationsProps {
   recommendations: RecommendedCourseEntry[];
+  allCatalogRecommendations?: RecommendedCourseEntry[];
   activePath: LearningPath | null;
   initialQuery?: string;
   onStatusChangeForCourse: (
@@ -47,11 +49,13 @@ interface CourseRecommendationsProps {
 
 export function CourseRecommendations({
   recommendations,
+  allCatalogRecommendations,
   activePath,
   initialQuery = "",
   onStatusChangeForCourse,
   onAddToPath,
 }: CourseRecommendationsProps) {
+  const [scope, setScope] = React.useState<"semua" | "gap">("semua");
   const [costFilter, setCostFilter] = React.useState<
     "Semua" | "Gratis" | "Berbayar"
   >("Semua");
@@ -70,16 +74,21 @@ export function CourseRecommendations({
     }
   }, [initialQuery]);
 
+  const sourceList =
+    scope === "semua" && allCatalogRecommendations
+      ? allCatalogRecommendations
+      : recommendations;
+
   const providers = React.useMemo(() => {
     return Array.from(
-      new Set(recommendations.map((r) => r.resource.provider))
+      new Set(sourceList.map((r) => r.resource.provider))
     ).sort();
-  }, [recommendations]);
+  }, [sourceList]);
 
   const filtered = React.useMemo(
     () =>
       filterRecommendedCourses(
-        recommendations,
+        sourceList,
         {
           costFilter,
           durationFilter,
@@ -90,7 +99,7 @@ export function CourseRecommendations({
         SKILL_MAP
       ),
     [
-      recommendations,
+      sourceList,
       costFilter,
       durationFilter,
       levelFilter,
@@ -128,15 +137,32 @@ export function CourseRecommendations({
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <CardTitle>
-              Rekomendasi Materi ({filtered.length} dari {recommendations.length})
+              Rekomendasi &amp; Katalog Materi ({filtered.length} dari{" "}
+              {sourceList.length})
             </CardTitle>
             <CardDescription>
-              Kursus dari katalog yang dipetakan langsung ke skill gap peran
+              Daftar 16 kursus seed dan materi yang dipetakan ke skill gap peran
               tujuanmu
             </CardDescription>
           </div>
 
           <div className="flex flex-wrap gap-2">
+            {allCatalogRecommendations ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setScope((prev) => (prev === "semua" ? "gap" : "semua"))
+                }
+                className={cn(
+                  "min-h-[44px] cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  scope === "gap"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-foreground hover:bg-primary-soft"
+                )}
+              >
+                {scope === "gap" ? "Fokus Gap Peran" : "Semua Katalog"}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={resetFilters}
@@ -280,7 +306,7 @@ export function CourseRecommendations({
 
                       <Badge variant="outline" className="shrink-0">
                         <Clock className="h-3 w-3 text-primary" aria-hidden="true" />
-                        {resource.hours} jam
+                        {getEffectiveResourceHours(resource)} jam
                       </Badge>
                     </div>
 
@@ -350,16 +376,18 @@ export function CourseRecommendations({
                         </Button>
                       ) : null}
 
-                      <a
-                        href={resource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        Buka
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
+                      {resource.url.trim().length > 0 ? (
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          Buka materi
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : null}
                     </div>
                   </div>
                 </article>

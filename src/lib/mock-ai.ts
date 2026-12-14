@@ -3,6 +3,7 @@ import { calculateGapAnalysis } from "@/lib/scoring";
 import type {
   LearningPath,
   PortfolioItem,
+  PortfolioItemType,
   Role,
   Skill,
   UserSkillEntry,
@@ -11,6 +12,11 @@ import type {
 export interface LearningPathNarrative {
   summary: string;
   highlights: string[];
+}
+
+export interface ImprovedTextResult {
+  suggestion: string;
+  note: string;
 }
 
 /**
@@ -74,4 +80,55 @@ export function buildDeterministicLearningNarrative(params: {
   }
 
   return { summary, highlights };
+}
+
+/**
+ * Deterministic text polish helper for Portfolio descriptions.
+ * Returns a suggested revision without overwriting the caller's text directly.
+ */
+export function improveText(params: {
+  text: string;
+  title?: string;
+  type?: PortfolioItemType;
+  skillNames?: string[];
+}): ImprovedTextResult {
+  const { text, title = "", type = "Proyek", skillNames = [] } = params;
+  const trimmed = text.trim();
+  const cleanTitle = title.trim();
+
+  const skillClause =
+    skillNames.length > 0
+      ? ` dengan penerapan ${skillNames.slice(0, 3).join(", ")}`
+      : "";
+
+  if (!trimmed) {
+    const base = cleanTitle
+      ? `Mengembangkan ${type.toLowerCase()} "${cleanTitle}"${skillClause} secara terstruktur, teruji, dan berfokus pada solusi nyata yang mudah diakses pengguna.`
+      : `Menyelesaikan ${type.toLowerCase()}${skillClause} dengan pendekatan terstruktur, dokumentasi rapi, dan hasil yang dapat diverifikasi.`;
+
+    return {
+      suggestion: base.slice(0, 500),
+      note: "Draf deskripsi dibuat dari judul, tipe item, dan skill tertaut (maks. 500 karakter).",
+    };
+  }
+
+  const normalized = trimmed.replace(/\s+/g, " ");
+  const withCapital =
+    normalized.charAt(0).toUpperCase() + normalized.slice(1);
+  const endsWithPunctuation = /[.!?]$/.test(withCapital);
+  const body = endsWithPunctuation ? withCapital : `${withCapital}.`;
+
+  const suffix =
+    skillNames.length > 0 &&
+    !skillNames.some((s) => body.toLowerCase().includes(s.toLowerCase()))
+      ? ` Penerapan utama mencakup ${skillNames.slice(0, 3).join(", ")}.`
+      : body.length < 140
+        ? " Hasil kerja terdokumentasi dengan jelas serta siap ditinjau sebagai bukti kompetensi."
+        : "";
+
+  const combined = `${body}${suffix}`.trim().slice(0, 500);
+  return {
+    suggestion: combined,
+    note: "Struktur kalimat dirapikan dan diperjelas agar menonjolkan kontribusi serta bukti kompetensi.",
+  };
 }

@@ -59,6 +59,7 @@ interface KarieraStore extends AppState {
   ) => void;
   reorderLearningItems: (pathId: string, itemIds: string[]) => void;
   updateLearningPathItems: (pathId: string, items: LearningPathItem[]) => void;
+  updateLearningHoursPerWeek: (pathId: string, hoursPerWeek: number) => void;
   addCourseToLearningPath: (pathId: string, item: LearningPathItem) => void;
   addPortfolioItem: (
     item: Omit<PortfolioItem, "id" | "createdAt">
@@ -78,6 +79,8 @@ interface KarieraStore extends AppState {
   toggleMilestone: (id: string) => void;
   deleteMilestone: (id: string) => void;
   updateGoalDeadline: (deadline: string) => void;
+  updateGoalRole: (roleId: string) => void;
+  syncGoalMilestonesFromPath: (path: LearningPath) => void;
 }
 
 function persist(next: AppState): AppState {
@@ -448,9 +451,10 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
     if (status === "Selesai" && confirmLevelBoost && targetItem) {
       const resource = RESOURCE_MAP[targetItem.resourceId];
       if (resource) {
-        const hasEvidence = state.portfolio.some((pf) =>
-          pf.skillIds.includes(targetItem.skillId)
-        );
+        const hasEvidence =
+          state.portfolio.some((pf) =>
+            pf.skillIds.includes(targetItem.skillId)
+          ) || typeof state.skills[targetItem.skillId]?.quizLevel === "number";
         const targetLevel = hasEvidence
           ? resource.levelTo
           : Math.max(0, resource.levelTo - 1);
@@ -542,6 +546,40 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
 
     const next = persist({
       ...state,
+      learningPaths: updatedPaths,
+    });
+    set(next);
+  },
+
+  updateLearningHoursPerWeek: (pathId, hoursPerWeek) => {
+    const state = get();
+    const safeHours = hoursPerWeek > 0 ? Math.min(60, Math.round(hoursPerWeek)) : 4;
+    const updatedPaths = state.learningPaths.map((lp) => {
+      if (lp.id !== pathId) return lp;
+      const totalWeeks =
+        lp.items.length === 0
+          ? 1
+          : Math.max(1, Math.ceil(lp.totalHours / safeHours));
+      return {
+        ...lp,
+        hoursPerWeek: safeHours,
+        totalWeeks,
+      };
+    });
+
+    const updatedUser = state.user
+      ? {
+          ...state.user,
+          preferences: {
+            ...state.user.preferences,
+            hoursPerWeek: safeHours,
+          },
+        }
+      : null;
+
+    const next = persist({
+      ...state,
+      user: updatedUser,
       learningPaths: updatedPaths,
     });
     set(next);
@@ -646,11 +684,34 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
   toggleSavedJob: (jobId) => {
     const state = get();
     const exists = state.savedJobIds.includes(jobId);
+    const job = JOB_MAP[jobId];
+    let nextApplications = state.applications;
+
+    if (exists) {
+      nextApplications = state.applications.filter(
+        (app) => !(app.jobId === jobId && app.status === "Disimpan")
+      );
+    } else if (job && !state.applications.some((app) => app.jobId === jobId)) {
+      nextApplications = [
+        {
+          id: `app-saved-${jobId.toLowerCase()}-${Date.now()}`,
+          jobId,
+          company: job.company,
+          position: job.title,
+          status: "Disimpan" as const,
+          appliedAt: new Date().toISOString().slice(0, 10),
+          notes: "Disimpan dari daftar lowongan.",
+        },
+        ...state.applications,
+      ];
+    }
+
     const next = persist({
       ...state,
       savedJobIds: exists
         ? state.savedJobIds.filter((id) => id !== jobId)
         : [jobId, ...state.savedJobIds],
+      applications: nextApplications,
     });
     set(next);
   },
@@ -659,18 +720,28 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
     const state = get();
     const job = JOB_MAP[jobId];
     if (!job || job.status === "tutup") return false;
-    const alreadyApplied = state.applications.some((app) => app.jobId === jobId);
-    if (alreadyApplied) return false;
+    const existing = state.applications.find((app) => app.jobId === jobId);
+    if (existing && existing.status !== "Disimpan") return false;
 
-    const application = {
-      id: `app-${Date.now()}`,
-      jobId,
-      company: job.company,
-      position: job.title,
-      status: "Dilamar" as const,
-      appliedAt: new Date().toISOString().slice(0, 10),
-      notes: "",
-    };
+    const today = new Date().toISOString().slice(0, 10);
+    const nextApplications = existing
+      ? state.applications.map((app) =>
+          app.id === existing.id
+            ? { ...app, status: "Dilamar" as const, appliedAt: today }
+            : app
+        )
+      : [
+          {
+            id: `app-${Date.now()}`,
+            jobId,
+            company: job.company,
+            position: job.title,
+            status: "Dilamar" as const,
+            appliedAt: today,
+            notes: "",
+          },
+          ...state.applications,
+        ];
 
     const activity = createActivity(
       "lamaran",
@@ -681,7 +752,7 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
 
     const next = persist({
       ...state,
-      applications: [application, ...state.applications],
+      applications: nextApplications,
       activities: [activity, ...state.activities],
     });
     set(next);
@@ -772,13 +843,77 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
 
   updateGoalDeadline: (deadline) => {
     const state = get();
-    if (!state.careerGoal) return;
+    const currentGoal = state.careerGoal ?? {
+      id: `goal-${Date.now()}`,
+      roleId: state.user?.primaryRoleId ?? "R01",
+      deadline,
+      milestones: [],
+    };
     const next = persist({
       ...state,
       careerGoal: {
-        ...state.careerGoal,
+        ...currentGoal,
         deadline,
       },
+    });
+    set(next);
+  },
+
+  updateGoalRole: (roleId) => {
+    const state = get();
+    const currentGoal = state.careerGoal ?? {
+      id: `goal-${Date.now()}`,
+      roleId,
+      deadline: "2027-06-30",
+      milestones: [],
+    };
+    const next = persist({
+      ...state,
+      careerGoal: {
+        ...currentGoal,
+        roleId,
+      },
+    });
+    set(next);
+  },
+
+  syncGoalMilestonesFromPath: (path) => {
+    const state = get();
+    const baseGoal = state.careerGoal ?? {
+      id: `goal-${Date.now()}`,
+      roleId: path.roleId,
+      deadline: "2027-06-30",
+      milestones: [],
+    };
+    const baseDate = new Date();
+    const generated: CareerMilestone[] = path.items.map((item, idx) => {
+      const resourceTitle =
+        RESOURCE_MAP[item.resourceId]?.title ?? item.resourceId;
+      const due = new Date(baseDate.getTime());
+      due.setDate(due.getDate() + (idx + 1) * 14);
+      return {
+        id: `ms-lp-${item.id}`,
+        title: `Selesaikan ${resourceTitle}`,
+        dueDate: due.toISOString().slice(0, 10),
+        done: item.status === "Selesai",
+      };
+    });
+
+    const activity = createActivity(
+      "goal",
+      `Menyusun milestone dari jalur belajar ${ROLE_MAP[path.roleId]?.name ?? path.roleId}`,
+      `${generated.length} milestone disiapkan sesuai jadwal belajar.`,
+      path.id
+    );
+
+    const next = persist({
+      ...state,
+      careerGoal: {
+        ...baseGoal,
+        roleId: path.roleId,
+        milestones: generated,
+      },
+      activities: [activity, ...state.activities],
     });
     set(next);
   },

@@ -22,6 +22,7 @@ import { Progress } from "@/components/ui/progress";
 import { JOBS, RESOURCE_MAP, RESOURCES, ROLE_MAP, ROLES, SKILL_MAP } from "@/lib/data";
 import { calculateLearningProgress } from "@/lib/learning-path";
 import { matchAllJobs } from "@/lib/matching";
+import { calculatePortfolioCompleteness } from "@/lib/portfolio";
 import { calculateGapAnalysis } from "@/lib/scoring";
 import { useKarieraStore } from "@/lib/store";
 import { formatDateID, formatSalaryMillions } from "@/lib/utils";
@@ -90,6 +91,11 @@ export default function DashboardPage() {
         : null,
     };
   }, [activeLearningPath]);
+
+  const portfolioCompleteness = React.useMemo(
+    () => calculatePortfolioCompleteness(portfolio),
+    [portfolio]
+  );
 
   const topJobs = React.useMemo(
     () =>
@@ -402,11 +408,36 @@ export default function DashboardPage() {
               </Link>
             ))}
 
-            <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <FolderKanban className="h-4 w-4 text-primary" aria-hidden="true" />
-                {portfolio.length} item portofolio
-              </span>
+            <div className="rounded-xl border border-border bg-background/50 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 font-semibold text-foreground">
+                  <FolderKanban className="h-4 w-4 text-primary" aria-hidden="true" />
+                  Kelengkapan Portofolio ({portfolio.length} item)
+                </span>
+                <span className="font-heading font-bold text-primary">
+                  {portfolioCompleteness.percent}%
+                </span>
+              </div>
+              <Progress
+                value={portfolioCompleteness.percent}
+                className="mt-2 h-2"
+                aria-label="Kelengkapan portofolio"
+              />
+              {portfolioCompleteness.missingSuggestions[0] ? (
+                <p className="mt-1.5 text-muted-foreground">
+                  Saran: {portfolioCompleteness.missingSuggestions[0]}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
+              <Link
+                href="/portofolio"
+                className="flex items-center gap-1.5 font-semibold text-primary hover:underline"
+              >
+                <FolderKanban className="h-4 w-4" aria-hidden="true" />
+                Kelola portofolio
+              </Link>
               <span className="flex items-center gap-1.5">
                 <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
                 {applications.length} lamaran aktif

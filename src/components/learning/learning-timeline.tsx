@@ -24,6 +24,7 @@ import {
   getLearningStatusLabel,
   LEARNING_PHASES,
 } from "@/lib/learning-path";
+import { getEffectiveResourceHours, scheduleItemsIntoWeeks } from "@/lib/recommend";
 import { cn } from "@/lib/utils";
 import type { LearningItemStatus, LearningPath, LearningPathItem } from "@/types";
 
@@ -56,6 +57,15 @@ export function LearningTimeline({
 
   const safeHoursPerWeek =
     learningPath.hoursPerWeek > 0 ? learningPath.hoursPerWeek : 4;
+
+  const weekByItemId = React.useMemo(() => {
+    const scheduled = scheduleItemsIntoWeeks(
+      learningPath.items,
+      safeHoursPerWeek,
+      RESOURCE_MAP
+    );
+    return new Map(scheduled.map((entry) => [entry.item.id, entry]));
+  }, [learningPath.items, safeHoursPerWeek]);
 
   const moveItemWithinPhase = (
     phase: 1 | 2 | 3,
@@ -159,7 +169,8 @@ export function LearningTimeline({
               (item) => item.phase === phaseMeta.phase
             );
             const phaseHours = phaseItems.reduce(
-              (sum, item) => sum + (RESOURCE_MAP[item.resourceId]?.hours ?? 0),
+              (sum, item) =>
+                sum + getEffectiveResourceHours(RESOURCE_MAP[item.resourceId]),
               0
             );
             const phaseWeeks =
@@ -237,6 +248,14 @@ export function LearningTimeline({
                     {phaseItems.map((item, idx) => {
                       const resource = RESOURCE_MAP[item.resourceId];
                       if (!resource) return null;
+
+                      const effectiveHours = getEffectiveResourceHours(resource);
+                      const weekSchedule = weekByItemId.get(item.id);
+                      const weekLabel = weekSchedule
+                        ? weekSchedule.weekStart === weekSchedule.weekEnd
+                          ? `Minggu ${weekSchedule.weekStart}`
+                          : `Minggu ${weekSchedule.weekStart}–${weekSchedule.weekEnd}`
+                        : null;
 
                       const skillIdsToShow =
                         item.coveredSkillIds && item.coveredSkillIds.length > 0
@@ -324,12 +343,15 @@ export function LearningTimeline({
                               </p>
 
                               <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                                {weekLabel ? (
+                                  <Badge variant="outline">{weekLabel}</Badge>
+                                ) : null}
                                 <Badge variant="outline">
                                   <Clock
                                     className="h-3 w-3 text-primary"
                                     aria-hidden="true"
                                   />
-                                  {resource.hours} jam
+                                  {effectiveHours} jam
                                 </Badge>
                                 <Badge variant="outline">
                                   {resource.provider}
