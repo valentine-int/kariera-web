@@ -15,6 +15,7 @@ import {
   getGapCategory,
   getScoreLabel,
 } from "@/lib/scoring";
+import { useKarieraStore } from "@/lib/store";
 
 describe("Seed integrity & scoring formulas", () => {
   it("contains exact mandatory seed counts and constraints", () => {
@@ -155,5 +156,68 @@ describe("Seed integrity & scoring formulas", () => {
     });
     expect(comparison.onlyInRoleA).toContain("React");
     expect(comparison.onlyInRoleB).toContain("SQL");
+  });
+
+  it("keeps radar averages and readiness score consistent when skills change in store", () => {
+    useKarieraStore.getState().loginAsDemo();
+
+    const initialState = useKarieraStore.getState();
+    const initialR01 = calculateGapAnalysis({
+      role: ROLE_MAP["R01"],
+      userSkills: initialState.skills,
+      skillMap: SKILL_MAP,
+      portfolio: initialState.portfolio,
+    });
+    const initialRadar = calculateCategoryRadarData({
+      role: ROLE_MAP["R01"],
+      userSkills: initialState.skills,
+      skillMap: SKILL_MAP,
+    });
+
+    expect(initialR01.readinessScore).toBe(62);
+    const initialTeknis =
+      initialRadar.find((c) => c.category === "Teknis")?.userAverage ?? 0;
+
+    // Raise S03 (React) from 2 -> 4 and S02 (JavaScript) from 2 -> 4
+    useKarieraStore.getState().updateSkillLevel("S03", 4);
+    useKarieraStore.getState().updateSkillLevel("S02", 4);
+
+    const updatedState = useKarieraStore.getState();
+    const updatedR01 = calculateGapAnalysis({
+      role: ROLE_MAP["R01"],
+      userSkills: updatedState.skills,
+      skillMap: SKILL_MAP,
+      portfolio: updatedState.portfolio,
+    });
+    const updatedRadar = calculateCategoryRadarData({
+      role: ROLE_MAP["R01"],
+      userSkills: updatedState.skills,
+      skillMap: SKILL_MAP,
+    });
+
+    // Covered weight: 44 + 6 + 6 = 56 / 71 * 100 = 78.87 -> 79
+    expect(updatedR01.readinessScore).toBe(79);
+    expect(updatedR01.scoreLabel).toBe("Siap bersaing");
+    const updatedTeknis =
+      updatedRadar.find((c) => c.category === "Teknis")?.userAverage ?? 0;
+    expect(updatedTeknis).toBeGreaterThan(initialTeknis);
+
+    // Running multiple analyses keeps at most 5 recent snapshots
+    for (let i = 0; i < 6; i++) {
+      useKarieraStore.getState().runAndSaveAnalysis("R01", `Snapshot ${i}`);
+    }
+    expect(useKarieraStore.getState().snapshots).toHaveLength(5);
+
+    // Reset restores score 62 and 3 initial snapshots
+    useKarieraStore.getState().resetDemoData();
+    const resetState = useKarieraStore.getState();
+    const resetR01 = calculateGapAnalysis({
+      role: ROLE_MAP["R01"],
+      userSkills: resetState.skills,
+      skillMap: SKILL_MAP,
+      portfolio: resetState.portfolio,
+    });
+    expect(resetR01.readinessScore).toBe(62);
+    expect(resetState.snapshots).toHaveLength(3);
   });
 });
