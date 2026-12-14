@@ -1,0 +1,57 @@
+[
+  {
+    "id": "R01",
+    "name": "Frontend Developer",
+    "sector": "Teknologi",
+    "description": "Membangun tampilan web yang dipakai pengguna, dari rancangan sampai rilis.",
+    "avgSalaryRange": "Rp6.000.000 – Rp11.000.000",
+    "demandLevel": "Sangat tinggi",
+    "requirements": [
+      { "skillId": "S01", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S02", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S03", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S04", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S05", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S06", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S07", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S08", "requiredLevel": 2, "weight": 1 },
+      { "skillId": "S15", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S16", "requiredLevel": 3, "weight": 1 }
+    ]
+  },
+  {
+    "id": "R02",
+    "name": "Data Analyst",
+    "sector": "Teknologi dan bisnis",
+    "description": "Mengolah data menjadi laporan dan rekomendasi untuk keputusan bisnis.",
+    "avgSalaryRange": "Rp5.500.000 – Rp10.000.000",
+    "demandLevel": "Tinggi",
+    "requirements": [
+      { "skillId": "S09", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S10", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S11", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S12", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S02", "requiredLevel": 2, "weight": 1 },
+      { "skillId": "S15", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S16", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S17", "requiredLevel": 3, "weight": 1 }
+    ]
+  },
+  {
+    "id": "R03",
+    "name": "UI/UX Designer",
+    "sector": "Teknologi dan kreatif",
+    "description": "Merancang alur dan tampilan produk berdasarkan kebutuhan pengguna.",
+    "avgSalaryRange": "Rp5.000.000 – Rp9.500.000",
+    "demandLevel": "Tinggi",
+    "requirements": [
+      { "skillId": "S13", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S14", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S06", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S15", "requiredLevel": 4, "weight": 3 },
+      { "skillId": "S16", "requiredLevel": 3, "weight": 1 },
+      { "skillId": "S17", "requiredLevel": 3, "weight": 2 },
+      { "skillId": "S01", "requiredLevel": 2, "weight": 1 }
+    ]
+  }
+]

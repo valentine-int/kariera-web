@@ -1,0 +1,256 @@
+{
+  "user": {
+    "id": "demo-rani",
+    "name": "Rani Puspita",
+    "email": "rani@demo.kariera.id",
+    "username": "rani",
+    "role": "student",
+    "university": "UPNVJ",
+    "major": "S1 Informatika",
+    "semester": 6,
+    "bio": "Mahasiswa S1 Informatika UPNVJ semester 6 yang berfokus membangun antarmuka web modern dan aksesibel.",
+    "interests": ["Frontend Engineering", "Desain Antarmuka", "Aksesibilitas Web"],
+    "targetRoleIds": ["R01", "R03"],
+    "primaryRoleId": "R01",
+    "isPublicPortfolio": true,
+    "onboardingCompleted": true,
+    "preferences": {
+      "budget": "Gratis",
+      "hoursPerWeek": 4,
+      "language": "Indonesia",
+      "preferredWorkMode": "Semua",
+      "preferredLocation": "Jakarta"
+    },
+    "streakDays": 4,
+    "createdAt": "2026-12-01T08:00:00.000Z"
+  },
+  "skills": {
+    "S01": { "skillId": "S01", "selfLevel": 3, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S02": { "skillId": "S02", "selfLevel": 2, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S03": { "skillId": "S03", "selfLevel": 2, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S04": { "skillId": "S04", "selfLevel": 1, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S05": { "skillId": "S05", "selfLevel": 2, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S06": { "skillId": "S06", "selfLevel": 2, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S07": { "skillId": "S07", "selfLevel": 2, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S08": { "skillId": "S08", "selfLevel": 1, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S15": { "skillId": "S15", "selfLevel": 3, "updatedAt": "2026-12-14T08:00:00.000Z" },
+    "S16": { "skillId": "S16", "selfLevel": 2, "updatedAt": "2026-12-14T08:00:00.000Z" }
+  },
+  "snapshots": [
+    {
+      "id": "snap-2026-12-05",
+      "roleId": "R01",
+      "readinessScore": 54,
+      "scoreLabel": "Berkembang",
+      "totalWeightedGap": 33,
+      "items": [],
+      "narrativeSummary": "Skor kesiapan awal untuk Frontend Developer berada di angka 54 (Berkembang). Fokus utama berada pada penguatan dasar HTML/CSS, JavaScript, dan React.",
+      "createdAt": "2026-12-05T09:00:00.000Z"
+    },
+    {
+      "id": "snap-2026-12-10",
+      "roleId": "R01",
+      "readinessScore": 58,
+      "scoreLabel": "Berkembang",
+      "totalWeightedGap": 30,
+      "items": [],
+      "narrativeSummary": "Progres naik ke 58 (Berkembang) setelah penguatan kolaborasi Git dan praktik HTML/CSS.",
+      "createdAt": "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "id": "snap-2026-12-14",
+      "roleId": "R01",
+      "readinessScore": 62,
+      "scoreLabel": "Berkembang",
+      "totalWeightedGap": 27,
+      "items": [],
+      "narrativeSummary": "Kesiapan kamu untuk Frontend Developer saat ini 62 (Berkembang). JavaScript dan React paling menahan skor: keduanya butuh level 4, saat ini kamu di level 2.",
+      "createdAt": "2026-12-14T09:00:00.000Z"
+    }
+  ],
+  "learningPath": {
+    "id": "lp-demo-r01",
+    "roleId": "R01",
+    "analysisId": "snap-2026-12-14",
+    "hoursPerWeek": 4,
+    "totalHours": 37,
+    "totalWeeks": 10,
+    "missingCourseSkillIds": [],
+    "createdAt": "2026-12-14T09:05:00.000Z",
+    "items": [
+      {
+        "id": "lpi-1",
+        "resourceId": "C01",
+        "skillId": "S01",
+        "phase": 1,
+        "status": "Selesai",
+        "reason": "Memperkuat fondasi HTML dan CSS semantik dari level 3 menuju standar level 4."
+      },
+      {
+        "id": "lpi-2",
+        "resourceId": "C05",
+        "skillId": "S05",
+        "phase": 1,
+        "status": "Selesai",
+        "reason": "Membiasakan alur kerja branch dan pull request untuk kolaborasi tim."
+      },
+      {
+        "id": "lpi-3",
+        "resourceId": "C02",
+        "skillId": "S02",
+        "phase": 2,
+        "status": "Sedang",
+        "reason": "Menutup gap prioritas tertinggi pada JavaScript (butuh level 4, saat ini level 2)."
+      },
+      {
+        "id": "lpi-4",
+        "resourceId": "C03",
+        "skillId": "S03",
+        "phase": 2,
+        "status": "Belum mulai",
+        "reason": "Meningkatkan penguasaan React dari level 2 menuju standar industri level 4."
+      },
+      {
+        "id": "lpi-5",
+        "resourceId": "C04",
+        "skillId": "S04",
+        "phase": 3,
+        "status": "Belum mulai",
+        "reason": "Menutup gap TypeScript (butuh level 3, saat ini level 1) untuk kode yang aman."
+      }
+    ]
+  },
+  "portfolio": [
+    {
+      "id": "pf-1",
+      "type": "Proyek",
+      "title": "Portal Jadwal Kuliah Himpunan Informatika",
+      "description": "Membangun antarmuka jadwal kelas dan pengumuman organisasi menggunakan HTML semantik, CSS Grid, dan komponen React interaktif sehingga dipakai lebih dari 180 mahasiswa.",
+      "startYear": 2026,
+      "endYear": 2026,
+      "dateLabel": "Nov 2026",
+      "url": "https://github.com/rani-demo/portal-jadwal-himti",
+      "skillIds": ["S01", "S03"],
+      "createdAt": "2026-12-03T10:00:00.000Z"
+    },
+    {
+      "id": "pf-2",
+      "type": "Proyek",
+      "title": "Landing Page Kampus Ramah Aksesibilitas",
+      "description": "Merancang ulang halaman profil UKM dengan struktur heading teratur, kontras warna terjaga, dan navigasi keyboard penuh.",
+      "startYear": 2026,
+      "endYear": 2026,
+      "dateLabel": "Okt 2026",
+      "url": "https://github.com/rani-demo/ukm-aksesibel",
+      "skillIds": ["S01"],
+      "createdAt": "2026-12-02T10:00:00.000Z"
+    },
+    {
+      "id": "pf-3",
+      "type": "Sertifikat",
+      "title": "Sertifikat Presentasi Teknis & Komunikasi Tim",
+      "description": "Menyelesaikan lokakarya komunikasi teknis dan mempresentasikan studi kasus proyek web di hadapan mentor kampus.",
+      "startYear": 2026,
+      "endYear": 2026,
+      "dateLabel": "Sep 2026",
+      "url": "https://sertifikat.kariera.id/rani/komunikasi-2026",
+      "skillIds": ["S15"],
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "app-j02",
+      "jobId": "J02",
+      "company": "Startup Rangkai",
+      "position": "Frontend Developer Magang",
+      "status": "Dilamar",
+      "appliedAt": "2026-12-11",
+      "notes": "Lamaran dikirim via portal kampus; perlu memperdalam React dan JavaScript."
+    },
+    {
+      "id": "app-j03",
+      "jobId": "J03",
+      "company": "PT Sinar Data",
+      "position": "Data Analyst",
+      "status": "Wawancara",
+      "appliedAt": "2026-12-09",
+      "notes": "Jadwal wawancara teknis dasar bersama tim data."
+    }
+  ],
+  "careerGoal": {
+    "id": "goal-r01",
+    "roleId": "R01",
+    "deadline": "2027-06-14",
+    "milestones": [
+      {
+        "id": "ms-1",
+        "title": "Selesaikan dasar HTML/CSS modern & Git tim",
+        "dueDate": "2026-12-20",
+        "done": true
+      },
+      {
+        "id": "ms-2",
+        "title": "Capai level 3 JavaScript dan selesaikan modul ES6",
+        "dueDate": "2027-01-31",
+        "done": false
+      },
+      {
+        "id": "ms-3",
+        "title": "Bangun 1 proyek React + TypeScript di portofolio",
+        "dueDate": "2027-03-15",
+        "done": false
+      }
+    ]
+  },
+  "activities": [
+    {
+      "id": "act-1",
+      "type": "analisis",
+      "title": "Menjalankan analisis gap Frontend Developer",
+      "description": "Skor kesiapan mencapai 62 (Berkembang), naik 4 poin dari analisis sebelumnya.",
+      "refId": "snap-2026-12-14",
+      "createdAt": "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "id": "act-2",
+      "type": "belajar",
+      "title": "Menyelesaikan kursus Git dan GitHub untuk Kerja Tim",
+      "description": "Progres jalur belajar naik menjadi 40% (2 dari 5 materi selesai).",
+      "refId": "C05",
+      "createdAt": "2026-12-13T16:30:00.000Z"
+    },
+    {
+      "id": "act-3",
+      "type": "lamaran",
+      "title": "Mengirim lamaran ke Startup Rangkai",
+      "description": "Posisi Frontend Developer Magang berstatus Dilamar.",
+      "refId": "J02",
+      "createdAt": "2026-12-11T14:15:00.000Z"
+    },
+    {
+      "id": "act-4",
+      "type": "analisis",
+      "title": "Pembaruan analisis gap Frontend Developer",
+      "description": "Skor kesiapan naik dari 54 ke 58.",
+      "refId": "snap-2026-12-10",
+      "createdAt": "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "id": "act-5",
+      "type": "lamaran",
+      "title": "Undangan wawancara dari PT Sinar Data",
+      "description": "Status lamaran Data Analyst berpindah ke Wawancara.",
+      "refId": "J03",
+      "createdAt": "2026-12-09T11:00:00.000Z"
+    },
+    {
+      "id": "act-6",
+      "type": "portofolio",
+      "title": "Menambahkan proyek Portal Jadwal Kuliah Himpunan Informatika",
+      "description": "Tertaut dengan bukti skill HTML dan CSS serta React.",
+      "refId": "pf-1",
+      "createdAt": "2026-12-03T10:00:00.000Z"
+    }
+  ]
+}

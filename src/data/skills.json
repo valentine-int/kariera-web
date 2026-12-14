@@ -1,0 +1,189 @@
+[
+  {
+    "id": "S01",
+    "name": "HTML dan CSS",
+    "category": "Teknis",
+    "definition": "Menyusun struktur dan tampilan halaman web dari rancangan.",
+    "whyItMatters": "Menjadi fondasi utama seluruh antarmuka web agar semantik, rapi, dan mudah diakses.",
+    "sampleTasks": [
+      "Mengubah desain Figma menjadi halaman web semantik dengan Flexbox dan Grid.",
+      "Menjaga konsistensi tipografi, jarak, dan kontras warna di berbagai layar."
+    ]
+  },
+  {
+    "id": "S02",
+    "name": "JavaScript",
+    "category": "Teknis",
+    "definition": "Menulis logika di browser, termasuk manipulasi data dan event.",
+    "whyItMatters": "Menggerakkan interaktivitas antarmuka, pengolahan data client-side, dan komunikasi asynchronous.",
+    "sampleTasks": [
+      "Menangani validasi form, filter daftar secara dinamis, dan state aplikasi.",
+      "Mengolah array/objek JSON menggunakan map, filter, reduce, serta Promise/async-await."
+    ]
+  },
+  {
+    "id": "S03",
+    "name": "React",
+    "category": "Teknis",
+    "definition": "Membangun antarmuka berbasis komponen dengan state dan props.",
+    "whyItMatters": "Framework UI yang paling banyak dipakai industri frontend modern di Indonesia.",
+    "sampleTasks": [
+      "Membuat komponen reusable lengkap dengan hooks, state management, dan lifecycle.",
+      "Mengoptimalkan render ulang daftar besar serta menangani loading dan error state."
+    ]
+  },
+  {
+    "id": "S04",
+    "name": "TypeScript",
+    "category": "Teknis",
+    "definition": "Menulis JavaScript dengan tipe yang jelas dan aman.",
+    "whyItMatters": "Mengurangi bug saat runtime dan mempermudah kolaborasi tim pada basis kode besar.",
+    "sampleTasks": [
+      "Mendefinisikan interface dan union type untuk data API maupun komponen React.",
+      "Memperbaiki kesalahan tipe sebelum kode dijalankan di produksi."
+    ]
+  },
+  {
+    "id": "S05",
+    "name": "Git dan GitHub",
+    "category": "Tools",
+    "definition": "Mengelola versi kode dan bekerja lewat branch serta pull request.",
+    "whyItMatters": "Standar wajib kolaborasi pengembangan perangkat lunak modern di setiap tim rekayasa.",
+    "sampleTasks": [
+      "Membuat feature branch, commit terstruktur, dan menyelesaikan merge conflict.",
+      "Mengajukan pull request serta menindaklanjuti masukan code review."
+    ]
+  },
+  {
+    "id": "S06",
+    "name": "Desain responsif",
+    "category": "Teknis",
+    "definition": "Membuat tampilan layak pakai di ponsel, tablet, dan desktop.",
+    "whyItMatters": "Mayoritas pengguna di Indonesia mengakses layanan web melalui perangkat mobile.",
+    "sampleTasks": [
+      "Mengatur breakpoint layout dari 360 px hingga desktop 1440 px tanpa gulir horizontal.",
+      "Menyesuaikan navigasi, tabel, dan kartu agar nyaman disentuh di layar kecil."
+    ]
+  },
+  {
+    "id": "S07",
+    "name": "REST API",
+    "category": "Teknis",
+    "definition": "Mengambil dan mengirim data ke layanan lain lewat HTTP.",
+    "whyItMatters": "Menghubungkan antarmuka frontend dengan layanan backend, autentikasi, dan basis data.",
+    "sampleTasks": [
+      "Mengintegrasikan endpoint GET/POST/PATCH beserta header dan penanganan status error.",
+      "Menampilkan skeleton loading dan pesan ramah ketika permintaan jaringan gagal."
+    ]
+  },
+  {
+    "id": "S08",
+    "name": "Pengujian perangkat lunak",
+    "category": "Teknis",
+    "definition": "Menulis uji otomatis untuk memastikan fitur tidak rusak.",
+    "whyItMatters": "Menjaga keandalan fitur kritis dan memberi rasa percaya diri saat merilis pembaruan.",
+    "sampleTasks": [
+      "Menulis unit test untuk fungsi perhitungan bisnis dengan Vitest atau Jest.",
+      "Menguji skenario kasus tepi dan interaksi form agar regresi cepat terdeteksi."
+    ]
+  },
+  {
+    "id": "S09",
+    "name": "SQL",
+    "category": "Teknis",
+    "definition": "Mengambil dan mengolah data dari basis data relasional.",
+    "whyItMatters": "Kemampuan inti Data Analyst untuk mengekstrak metrik bisnis langsung dari sumber data.",
+    "sampleTasks": [
+      "Menulis query JOIN, GROUP BY, dan window function untuk analisis retensi pengguna.",
+      "Membersihkan duplikasi dan agregasi data transaksi bulanan."
+    ]
+  },
+  {
+    "id": "S10",
+    "name": "Python untuk data",
+    "category": "Teknis",
+    "definition": "Membersihkan dan menganalisis data dengan skrip Python.",
+    "whyItMatters": "Memungkinkan otomasi analisis dataset besar yang sulit ditangani spreadsheet biasa.",
+    "sampleTasks": [
+      "Mengolah tabel CSV/JSON memakai pandas untuk mendeteksi anomali dan tren.",
+      "Membuat skrip pembersihan data dan analisis statistik deskriptif."
+    ]
+  },
+  {
+    "id": "S11",
+    "name": "Spreadsheet",
+    "category": "Tools",
+    "definition": "Mengolah data tabel dengan rumus, pivot, dan filter.",
+    "whyItMatters": "Alat paling cepat untuk eksplorasi data harian dan pelaporan ke pemangku kepentingan bisnis.",
+    "sampleTasks": [
+      "Menyusun pivot table, XLOOKUP/VLOOKUP, dan conditional formatting untuk laporan mingguan.",
+      "Membangun ringkasan KPI interaktif di Google Sheets atau Excel."
+    ]
+  },
+  {
+    "id": "S12",
+    "name": "Visualisasi data",
+    "category": "Teknis",
+    "definition": "Menyajikan data dalam grafik yang mudah dibaca.",
+    "whyItMatters": "Membantu tim produk dan manajemen memahami temuan data dengan cepat tanpa membaca tabel mentah.",
+    "sampleTasks": [
+      "Memilih jenis grafik yang tepat (bar, line, radar) sesuai pertanyaan bisnis.",
+      "Merancang dashboard Looker Studio yang ringkas dan bebas distorsi skala."
+    ]
+  },
+  {
+    "id": "S13",
+    "name": "Figma",
+    "category": "Tools",
+    "definition": "Membuat rancangan antarmuka dan prototipe.",
+    "whyItMatters": "Alat kolaborasi standar industri untuk UI/UX Designer dan handoff desain ke developer.",
+    "sampleTasks": [
+      "Membangun component library dengan Auto Layout dan design token warna/tipografi.",
+      "Membuat prototipe interaktif untuk diuji langsung kepada calon pengguna."
+    ]
+  },
+  {
+    "id": "S14",
+    "name": "Riset pengguna",
+    "category": "Teknis",
+    "definition": "Menggali kebutuhan pengguna lewat wawancara dan observasi.",
+    "whyItMatters": "Memastikan produk menjawab masalah nyata pengguna, bukan sekadar asumsi desainer.",
+    "sampleTasks": [
+      "Menyusun panduan wawancara dan melakukan usability testing terhadap prototipe.",
+      "Merangkum pain point pengguna menjadi user journey dan prioritas perbaikan."
+    ]
+  },
+  {
+    "id": "S15",
+    "name": "Komunikasi",
+    "category": "Soft skill",
+    "definition": "Menyampaikan ide dan hasil kerja secara jelas, lisan dan tulisan.",
+    "whyItMatters": "Menentukan kelancaran sinkronisasi lintas divisi, presentasi hasil, dan wawancara kerja.",
+    "sampleTasks": [
+      "Menjelaskan keputusan teknis atau temuan data kepada rekan non-teknis secara ringkas.",
+      "Menulis dokumentasi singkat dan laporan progres proyek yang mudah dipahami."
+    ]
+  },
+  {
+    "id": "S16",
+    "name": "Bahasa Inggris teknis",
+    "category": "Bahasa",
+    "definition": "Membaca dokumentasi dan menulis penjelasan teknis dalam bahasa Inggris.",
+    "whyItMatters": "Sebagian besar dokumentasi resmi framework, referensi error, dan standar industri berbahasa Inggris.",
+    "sampleTasks": [
+      "Memahami dokumentasi library baru atau catatan rilis tanpa bergantung pada terjemahan penuh.",
+      "Menulis deskripsi pull request, isu teknis, dan ringkasan CV dalam bahasa Inggris yang jelas."
+    ]
+  },
+  {
+    "id": "S17",
+    "name": "Kolaborasi tim",
+    "category": "Soft skill",
+    "definition": "Bekerja dengan orang lain, membagi tugas, dan memberi masukan.",
+    "whyItMatters": "Produk digital dibangun bersama engineer, desainer, analis, dan product manager.",
+    "sampleTasks": [
+      "Berkoordinasi dalam sprint mingguan, berbagi konteks pekerjaan, dan menepati tenggat tim.",
+      "Memberi serta menerima umpan balik secara konstruktif selama proses kerja."
+    ]
+  }
+]

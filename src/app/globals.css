@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Kariera bound light palette — strictly no green, purple, or pink */
+  --background: #eef2f9;
+  --foreground: #1e2530;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #1e2530;
+  --popover: #ffffff;
+  --popover-foreground: #1e2530;
+
+  --primary: #1f3a6e;
+  --primary-foreground: #ffffff;
+  --primary-dark: #16294d;
+  --primary-soft: #e4eaf4;
+
+  --secondary: #e4eaf4;
+  --secondary-foreground: #1f3a6e;
+  --muted: #e4eaf4;
+  --muted-foreground: #6b7280;
+  --accent: #e4eaf4;
+  --accent-foreground: #1f3a6e;
+
+  --border: #e4eaf4;
+  --input: #d6e0f0;
+  --ring: #1f3a6e;
+
+  --status-success: #0f4c81;
+  --status-success-soft: #e4eaf4;
+  --status-warning: #b45309;
+  --status-warning-soft: #fef3c7;
+  --status-danger: #b91c1c;
+  --status-danger-soft: #fee2e2;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+
+  --radius: 0.75rem;
+  --radius-lg: 1rem;
+}
+
+.dark {
+  /* Dark mode derived strictly from navy/slate tokens — no green, purple, or pink */
+  --background: #0d1526;
+  --foreground: #f1f5f9;
+  --surface: #142038;
+  --card: #142038;
+  --card-foreground: #f1f5f9;
+  --popover: #142038;
+  --popover-foreground: #f1f5f9;
+
+  --primary: #4c74b9;
+  --primary-foreground: #ffffff;
+  --primary-dark: #385a94;
+  --primary-soft: #1d2e4f;
+
+  --secondary: #1d2e4f;
+  --secondary-foreground: #e4eaf4;
+  --muted: #1d2e4f;
+  --muted-foreground: #94a3b8;
+  --accent: #1d2e4f;
+  --accent-foreground: #e4eaf4;
+
+  --border: #243659;
+  --input: #2c416b;
+  --ring: #648cd1;
+
+  --status-success: #3b82c4;
+  --status-success-soft: #182e4d;
+  --status-warning: #d97706;
+  --status-warning-soft: #3b2408;
+  --status-danger: #dc2626;
+  --status-danger-soft: #3b1212;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--status-success);
+  --color-success-soft: var(--status-success-soft);
+  --color-warning: var(--status-warning);
+  --color-warning-soft: var(--status-warning-soft);
+  --color-danger: var(--status-danger);
+  --color-danger-soft: var(--status-danger-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #1e2530 !important;
+  }
+}

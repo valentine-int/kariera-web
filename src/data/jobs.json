@@ -1,0 +1,128 @@
+[
+  {
+    "id": "J01",
+    "title": "Frontend Developer",
+    "company": "PT Nusantara Digital",
+    "roleId": "R01",
+    "location": "Jakarta",
+    "workMode": "WFO",
+    "type": "Full time",
+    "level": "Junior",
+    "salaryMinMillion": 7,
+    "salaryMaxMillion": 10,
+    "description": "Mengembangkan antarmuka aplikasi web produk B2B bersama tim desain dan backend.",
+    "requirements": [
+      { "skillId": "S01", "minLevel": 3, "weight": 3 },
+      { "skillId": "S02", "minLevel": 3, "weight": 3 },
+      { "skillId": "S03", "minLevel": 3, "weight": 3 },
+      { "skillId": "S05", "minLevel": 2, "weight": 2 },
+      { "skillId": "S06", "minLevel": 2, "weight": 2 },
+      { "skillId": "S15", "minLevel": 2, "weight": 1 }
+    ],
+    "postedAt": "2026-12-10",
+    "status": "buka"
+  },
+  {
+    "id": "J02",
+    "title": "Frontend Developer Magang",
+    "company": "Startup Rangkai",
+    "roleId": "R01",
+    "location": "Remote",
+    "workMode": "Remote",
+    "type": "Magang",
+    "level": "Junior",
+    "salaryMinMillion": 3,
+    "salaryMaxMillion": 4,
+    "description": "Program magang 4 bulan membantu pengembangan komponen halaman katalog dan dashboard pelanggan.",
+    "requirements": [
+      { "skillId": "S01", "minLevel": 3, "weight": 3 },
+      { "skillId": "S02", "minLevel": 2, "weight": 3 },
+      { "skillId": "S03", "minLevel": 2, "weight": 2 },
+      { "skillId": "S05", "minLevel": 2, "weight": 1 }
+    ],
+    "postedAt": "2026-12-11",
+    "status": "buka"
+  },
+  {
+    "id": "J03",
+    "title": "Data Analyst",
+    "company": "PT Sinar Data",
+    "roleId": "R02",
+    "location": "Jakarta",
+    "workMode": "Hybrid",
+    "type": "Full time",
+    "level": "Junior",
+    "salaryMinMillion": 6,
+    "salaryMaxMillion": 9,
+    "description": "Menyiapkan laporan mingguan, mengolah query SQL, dan menyajikan dashboard performa produk.",
+    "requirements": [
+      { "skillId": "S09", "minLevel": 3, "weight": 3 },
+      { "skillId": "S11", "minLevel": 3, "weight": 3 },
+      { "skillId": "S12", "minLevel": 2, "weight": 2 },
+      { "skillId": "S15", "minLevel": 2, "weight": 2 }
+    ],
+    "postedAt": "2026-12-08",
+    "status": "buka"
+  },
+  {
+    "id": "J04",
+    "title": "UI/UX Designer",
+    "company": "Studio Aksara",
+    "roleId": "R03",
+    "location": "Bandung",
+    "workMode": "Hybrid",
+    "type": "Full time",
+    "level": "Junior",
+    "salaryMinMillion": 5,
+    "salaryMaxMillion": 8,
+    "description": "Merancang wireframe, desain UI di Figma, dan melakukan uji usability bersama tim produk.",
+    "requirements": [
+      { "skillId": "S13", "minLevel": 3, "weight": 3 },
+      { "skillId": "S14", "minLevel": 2, "weight": 2 },
+      { "skillId": "S15", "minLevel": 3, "weight": 2 }
+    ],
+    "postedAt": "2026-12-09",
+    "status": "buka"
+  },
+  {
+    "id": "J05",
+    "title": "Web Developer",
+    "company": "CV Karya Web",
+    "roleId": "R01",
+    "location": "Depok",
+    "workMode": "WFO",
+    "type": "Kontrak",
+    "level": "Menengah",
+    "salaryMinMillion": 5,
+    "salaryMaxMillion": 7,
+    "description": "Membangun portal web klien dan mengintegrasikan layanan REST API eksternal.",
+    "requirements": [
+      { "skillId": "S01", "minLevel": 4, "weight": 3 },
+      { "skillId": "S02", "minLevel": 3, "weight": 3 },
+      { "skillId": "S03", "minLevel": 3, "weight": 2 },
+      { "skillId": "S07", "minLevel": 2, "weight": 2 }
+    ],
+    "postedAt": "2026-12-07",
+    "status": "buka"
+  },
+  {
+    "id": "J06",
+    "title": "Data Analyst Magang",
+    "company": "Yayasan Literasi Data",
+    "roleId": "R02",
+    "location": "Remote",
+    "workMode": "Remote",
+    "type": "Magang",
+    "level": "Junior",
+    "salaryMinMillion": 2,
+    "salaryMaxMillion": 3,
+    "description": "Membantu pembersihan dataset riset pendidikan dan penyusunan visualisasi publik.",
+    "requirements": [
+      { "skillId": "S09", "minLevel": 2, "weight": 2 },
+      { "skillId": "S11", "minLevel": 3, "weight": 3 },
+      { "skillId": "S12", "minLevel": 2, "weight": 2 }
+    ],
+    "postedAt": "2026-12-12",
+    "status": "buka"
+  }
+]
