@@ -10,12 +10,10 @@ import {
   Moon,
   RotateCcw,
   Save,
-  Settings,
   Sun,
   Trash2,
 } from "lucide-react";
 import { PageSkeleton } from "@/components/layout/page-states";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -214,22 +212,18 @@ export default function PengaturanPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="soft">
-            <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-            Akun &amp; Preferensi
-          </Badge>
-          <Badge variant="outline">Penyimpanan Lokal Browser</Badge>
-        </div>
-        <h1 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+      <section className="border-b border-border pb-6">
+        <span className="text-xs font-semibold text-primary">
+          Akun dan preferensi
+        </span>
+        <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Pengaturan
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Kelola identitas profil, preferensi belajar, tema tampilan, dan
-          pencadangan data akunmu.
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          Atur profilmu, jadwal belajar mingguan, tema tampilan, serta cadangan
+          data akun.
         </p>
       </section>
 
@@ -237,9 +231,9 @@ export default function PengaturanPage() {
         {/* Profile Form */}
         <Card className="lg:col-span-7">
           <CardHeader>
-            <CardTitle>Profil Mahasiswa</CardTitle>
+            <CardTitle>Profilmu</CardTitle>
             <CardDescription>
-              Informasi ini tampil pada dashboard dan halaman profil publikmu
+              Informasi ini tampil di halaman utama dan profil publikmu
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -485,11 +479,11 @@ export default function PengaturanPage() {
                 <Cpu className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-foreground">
-                    Status Mode AI: Mode simulasi aktif
+                    Mode simulasi lokal aktif
                   </p>
                   <p className="mt-0.5 text-muted-foreground">
-                    Seluruh analisis, saran teks, dan rekomendasi dihitung
-                    secara deterministik di browser tanpa layanan AI eksternal.
+                    Semua analisis, saran tulisan, dan rencana belajar dihitung
+                    otomatis di browser tanpa mengirim datamu keluar.
                   </p>
                 </div>
               </div>

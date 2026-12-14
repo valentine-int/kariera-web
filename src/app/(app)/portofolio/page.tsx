@@ -7,7 +7,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  FolderKanban,
   Pencil,
   Plus,
   ShieldCheck,
@@ -325,26 +324,16 @@ export default function PortofolioPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:flex-row lg:items-center lg:p-6">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">
-              <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
-              Portofolio &amp; Bukti Kompetensi
-            </Badge>
-            <Badge variant="outline">
-              {portfolio.length} / {MAX_PORTFOLIO_ITEMS} item
-            </Badge>
-          </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Portofolio
-          </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Dokumentasikan proyek, sertifikat, pengalaman, pendidikan, dan
-            publikasi yang terhubung ke badge &ldquo;Didukung bukti&rdquo;.
+    <div className="space-y-8">
+      {/* Header — Clean Portfolio Header */}
+      <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold tabular-nums text-primary">
+            {portfolio.length} dari {MAX_PORTFOLIO_ITEMS} karya tersimpan
           </p>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Tunjukkan karya terbaikmu
+          </h1>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -360,7 +349,7 @@ export default function PortofolioPage() {
           {user?.username ? (
             <Link
               href={`/u/${user.username}`}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary/30 hover:bg-primary-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Pratinjau
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -378,67 +367,39 @@ export default function PortofolioPage() {
         </div>
       </section>
 
-      {/* Portfolio Completeness Meter */}
+      {/* Compact Portfolio Completeness Bar */}
       <Card>
-        <CardHeader className="pb-3">
+        <CardContent className="space-y-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Meter Kelengkapan Portofolio</CardTitle>
-              <CardDescription>
-                {completeness.coveredSkillIds.length} skill saat ini memiliki
-                bukti tertaut
-              </CardDescription>
+              <h2 className="font-heading text-sm font-semibold text-foreground">
+                Kelengkapan portofoliomu
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {completeness.coveredSkillIds.length} skill punya bukti karya
+                {completeness.missingSuggestions[0]
+                  ? ` · Saran: ${completeness.missingSuggestions[0]}`
+                  : ""}
+              </p>
             </div>
-            <span className="font-heading text-2xl font-extrabold text-primary">
+            <span className="tabular-nums text-xl font-bold text-primary">
               {completeness.percent}%
             </span>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
           <Progress
             value={completeness.percent}
             aria-label="Persentase kelengkapan portofolio"
           />
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-background/50 p-4">
-              <p className="mb-2 text-xs font-semibold text-foreground">
-                Skill Berbekas Bukti ({completeness.coveredSkillIds.length})
-              </p>
-              {completeness.coveredSkillIds.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {completeness.coveredSkillIds.map((skillId) => (
-                    <Badge key={skillId} variant="success">
-                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      {SKILL_MAP[skillId]?.name ?? skillId}
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Belum ada skill yang ditautkan ke item portofolio.
-                </p>
-              )}
+          {completeness.coveredSkillIds.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {completeness.coveredSkillIds.map((skillId) => (
+                <Badge key={skillId} variant="success">
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                  {SKILL_MAP[skillId]?.name ?? skillId}
+                </Badge>
+              ))}
             </div>
-
-            <div className="rounded-2xl border border-border bg-background/50 p-4">
-              <p className="mb-2 text-xs font-semibold text-foreground">
-                Saran Pelengkapan
-              </p>
-              {completeness.missingSuggestions.length > 0 ? (
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  {completeness.missingSuggestions.map((sug) => (
-                    <li key={sug}>• {sug}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs text-success">
-                  Portofolio kamu sudah lengkap dan beragam. Pertahankan kualitas
-                  tautan bukti!
-                </p>
-              )}
-            </div>
-          </div>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -521,7 +482,7 @@ export default function PortofolioPage() {
                     </button>
                   </div>
                 </div>
-                <CardDescription className="text-xs leading-relaxed">
+                <CardDescription className="line-clamp-2 text-xs leading-relaxed">
                   {item.description}
                 </CardDescription>
               </CardHeader>
@@ -572,10 +533,11 @@ export default function PortofolioPage() {
         >
           <DialogHeader>
             <DialogTitle>
-              {editingItem ? "Edit Item Portofolio" : "Tambah Item Portofolio"}
+              {editingItem ? "Edit karya portofolio" : "Tambahkan karya baru"}
             </DialogTitle>
             <DialogDescription>
-              Lengkapi detail karya atau sertifikat beserta skill yang terbukti.
+              Ceritakan proses dan hasil dari proyekmu, lalu pilih kemampuan
+              yang kamu pakai saat mengerjakannya.
             </DialogDescription>
           </DialogHeader>
 

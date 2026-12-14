@@ -85,7 +85,7 @@ export default function MasukPage() {
       <CardHeader>
         <CardTitle className="text-2xl">Masuk ke Kariera</CardTitle>
         <CardDescription>
-          Lanjutkan pemetaan skill, jalur belajar, dan lamaran kariermu.
+          Yuk, lanjutkan rencana belajar dan pantau perkembangan kariermu.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">

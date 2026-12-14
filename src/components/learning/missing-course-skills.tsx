@@ -31,11 +31,11 @@ export function MissingCourseSkills({
                 className="h-5 w-5 text-warning"
                 aria-hidden="true"
               />
-              Skill yang belum punya materi di katalog
+              Skill yang belum memiliki materi belajar
             </CardTitle>
             <CardDescription>
-              Skill prioritas pada peran {roleName} yang belum memiliki kursus
-              terkait di katalog saat ini
+              Kemampuan yang perlu kamu tingkatkan untuk {roleName}, tetapi
+              materinya belum tersedia di daftar belajar saat ini
             </CardDescription>
           </div>
           <Badge variant={missingSkills.length > 0 ? "warning" : "success"}>
@@ -53,12 +53,13 @@ export function MissingCourseSkills({
             />
             <div>
               <p className="font-semibold text-foreground">
-                Semua skill gap pada {roleName} sudah memiliki materi di katalog
+                Semua kemampuan yang perlu ditingkatkan untuk {roleName} sudah
+                punya materi belajar
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Jika kamu beralih ke peran lain yang membutuhkan skill tanpa
-                materi (misalnya Kolaborasi tim pada Data Analyst atau UI/UX
-                Designer), daftarnya akan otomatis terdeteksi di sini.
+                Kalau kamu memilih peran lain yang membutuhkan kemampuan tanpa
+                materi di katalog (misalnya Kolaborasi tim), daftarnya akan
+                muncul di sini beserta kata kunci pencariannya.
               </p>
             </div>
           </div>

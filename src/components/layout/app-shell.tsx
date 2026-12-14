@@ -55,16 +55,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [hasHydrated, isAuthenticated, isPublicPlaceholder, pathname, router, user]);
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+    <div className="flex min-h-screen w-full overflow-x-clip bg-background text-foreground">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onOpenMobileDrawer={() => setMobileDrawerOpen(true)} />
+      <div className="flex min-w-0 flex-1 flex-col pt-15">
+        <Topbar
+          sidebarCollapsed={sidebarCollapsed}
+          onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+        />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-8">
+        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
           {!hasHydrated ? <PageSkeleton /> : children}
         </main>
       </div>

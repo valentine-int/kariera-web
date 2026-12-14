@@ -16,7 +16,6 @@ import {
   Sparkles,
   Target,
   Trash2,
-  TrendingUp,
 } from "lucide-react";
 import { TrendLineChart, type TrendPoint } from "@/components/charts/trend-line-chart";
 import { EmptyState, PageSkeleton } from "@/components/layout/page-states";
@@ -270,24 +269,16 @@ export default function KarierPage() {
     activeLearningPath?.hoursPerWeek ?? user?.preferences.hoursPerWeek ?? 4;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:flex-row lg:items-center lg:p-6">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">
-              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-              Career Tracker
-            </Badge>
-            <Badge variant="outline">{targetRole.name}</Badge>
-          </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Karier
-          </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Kelola target karier, milestone belajar, kanban lamaran kerja, dan
-            riwayat aktivitas dalam satu tempat.
+    <div className="space-y-8">
+      {/* Header — Clean Career Workspace */}
+      <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-primary">
+            Perjalanan kariermu · {targetRole.name}
           </p>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Pantau perkembangan perjalanan kariermu
+          </h1>
         </div>
 
         <Button
@@ -404,10 +395,11 @@ export default function KarierPage() {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Target className="h-5 w-5 text-primary" aria-hidden="true" />
-                  Goal &amp; Milestone Karier
+                  Target karier yang sedang kamu kejar
                 </CardTitle>
                 <CardDescription>
-                  Atur peran target, tenggat waktu, dan langkah pencapaian
+                  Tentukan peran tujuan, tenggat waktu, dan langkah kecil untuk
+                  mencapainya
                 </CardDescription>
               </div>
 
@@ -569,11 +561,11 @@ export default function KarierPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Briefcase className="h-5 w-5 text-primary" aria-hidden="true" />
-                Pelacak Lamaran (Kanban 6 Tahap)
+                Catatan lamaran kerjamu
               </CardTitle>
               <CardDescription>
-                Seret kartu antar kolom di desktop atau ubah status lewat
-                dropdown pada setiap kartu
+                Catat setiap lamaran yang kamu kirim, lalu geser kartu atau ubah
+                statusnya saat ada perkembangan
               </CardDescription>
             </CardHeader>
 

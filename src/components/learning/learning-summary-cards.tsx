@@ -1,22 +1,8 @@
 "use client";
 
 import * as React from "react";
-import {
-  BookOpen,
-  CalendarClock,
-  CheckCircle2,
-  Clock,
-  Layers,
-  PlayCircle,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CalendarClock, Clock } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { LearningProgressStats } from "@/lib/learning-path";
 
@@ -31,105 +17,102 @@ export function LearningSummaryCards({
   hoursPerWeek,
   totalWeeks,
 }: LearningSummaryCardsProps) {
-  const metricItems = [
+  const metrics = [
     {
       label: "Total materi",
-      value: `${stats.total} kursus`,
+      value: `${stats.total}`,
+      unit: "kursus",
       sub: `${stats.totalHours} jam total`,
-      icon: Layers,
-      tone: "bg-primary-soft text-primary",
     },
     {
       label: "Materi selesai",
-      value: `${stats.completed} selesai`,
-      sub: `${stats.completedHours} jam tuntas`,
-      icon: CheckCircle2,
-      tone: "bg-success-soft text-success",
+      value: `${stats.completed}`,
+      unit: "tuntas",
+      sub: `${stats.completedHours} jam selesai`,
     },
     {
       label: "Sedang dipelajari",
-      value: `${stats.inProgress} materi`,
-      sub: "Aktif berjalan",
-      icon: PlayCircle,
-      tone: "bg-warning-soft text-warning",
+      value: `${stats.inProgress}`,
+      unit: "berjalan",
+      sub: "Fokus saat ini",
     },
     {
       label: "Belum dimulai",
-      value: `${stats.notStarted} materi`,
+      value: `${stats.notStarted}`,
+      unit: "tersisa",
       sub: `${stats.remainingHours} jam tersisa`,
-      icon: BookOpen,
-      tone: "bg-primary-soft text-muted-foreground",
     },
   ];
 
   return (
     <Card>
-      <CardHeader className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle>Ringkasan Learning Path</CardTitle>
-          <CardDescription>
-            Progres belajar otomatis diperbarui saat kamu mengubah status materi
-          </CardDescription>
+          <CardTitle>Progres belajarmu</CardTitle>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Kamu sudah menyelesaikan {stats.completed} dari {stats.total} materi.
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="soft">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            Total durasi: {stats.totalHours} jam
-          </Badge>
-          <Badge variant="outline">
-            <CalendarClock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            Estimasi: {stats.total > 0 ? totalWeeks : 0} minggu ({hoursPerWeek} jam/minggu)
-          </Badge>
+        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 tabular-nums text-foreground">
+            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <strong>{stats.totalHours} jam</strong> total belajar
+          </span>
+          <span className="inline-flex items-center gap-1.5 tabular-nums text-foreground">
+            <CalendarClock
+              className="h-3.5 w-3.5 text-primary"
+              aria-hidden="true"
+            />
+            Sekitar <strong>{stats.total > 0 ? totalWeeks : 0} minggu</strong> ({hoursPerWeek}{" "}
+            jam/minggu)
+          </span>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-5">
-        <div className="rounded-2xl border border-border bg-background/60 p-4">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-foreground">
-              Persentase Progres Belajar
+      <CardContent className="space-y-5 pt-5">
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Progres belajarmu saat ini
             </span>
-            <span className="font-heading text-xl font-extrabold text-primary">
+            <span className="tabular-nums text-2xl font-bold text-primary">
               {stats.percent}%
             </span>
           </div>
-          <Progress value={stats.percent} aria-label="Persentase progres learning path" />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <Progress
+            value={stats.percent}
+            aria-label="Persentase progres learning path"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums text-xs text-muted-foreground">
             <span>
               {stats.completed} dari {stats.total} materi selesai
             </span>
             <span>
-              {stats.completedHours} dari {stats.totalHours} jam diselesaikan
+              {stats.completedHours} / {stats.totalHours} jam diselesaikan
             </span>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {metricItems.map((metric) => {
-            const Icon = metric.icon;
-            return (
-              <div
-                key={metric.label}
-                className="flex items-start gap-3 rounded-2xl border border-border bg-background/50 p-4"
-              >
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${metric.tone}`}
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+        <div className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-background/45 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          {metrics.map((metric) => (
+            <div key={metric.label} className="p-4">
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {metric.label}
+              </p>
+              <p className="mt-1 flex items-baseline gap-1.5">
+                <span className="tabular-nums text-xl font-bold text-foreground">
+                  {metric.value}
                 </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {metric.label}
-                  </p>
-                  <p className="mt-0.5 font-heading text-lg font-extrabold text-foreground">
-                    {metric.value}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{metric.sub}</p>
-                </div>
-              </div>
-            );
-          })}
+                <span className="text-xs font-medium text-muted-foreground">
+                  {metric.unit}
+                </span>
+              </p>
+              <p className="mt-0.5 tabular-nums text-[11px] text-muted-foreground">
+                {metric.sub}
+              </p>
+            </div>
+          ))}
         </div>
       </CardContent>
     </Card>

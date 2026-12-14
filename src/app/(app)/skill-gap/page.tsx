@@ -69,35 +69,35 @@ function buildDeterministicGapNarrative(
 
   let summary = "";
   if (gaps.length === 0) {
-    summary = `Skor kesiapan kamu untuk ${analysis.roleName} mencapai ${analysis.readinessScore} (${analysis.scoreLabel}). Seluruh ${analysis.items.length} kompetensi peran sudah memenuhi standar yang diminta.`;
+    summary = `Skor kesiapanmu untuk menjadi ${analysis.roleName} sudah mencapai ${analysis.readinessScore} (${analysis.scoreLabel}). Semua ${analysis.items.length} kemampuan yang dibutuhkan sudah kamu kuasai.`;
   } else if (topTwo.length >= 2) {
-    summary = `Kesiapan kamu untuk ${analysis.roleName} saat ini ${analysis.readinessScore} (${analysis.scoreLabel}) dengan total gap berbobot ${analysis.totalWeightedGap}. ${topTwo[0].skillName} dan ${topTwo[1].skillName} paling menahan skor kamu: masing-masing butuh level ${topTwo[0].requiredLevel} (kamu di level ${topTwo[0].currentLevel}) dan level ${topTwo[1].requiredLevel} (kamu di level ${topTwo[1].currentLevel}).`;
+    summary = `Kesiapanmu untuk menjadi ${analysis.roleName} saat ini ada di angka ${analysis.readinessScore} (${analysis.scoreLabel}). ${topTwo[0].skillName} dan ${topTwo[1].skillName} paling berpengaruh pada skormu: keduanya masih di level ${topTwo[0].currentLevel} dan ${topTwo[1].currentLevel}, padahal targetnya level ${topTwo[0].requiredLevel} dan ${topTwo[1].requiredLevel}.`;
   } else {
     const onlyGap = topTwo[0];
-    summary = `Kesiapan kamu untuk ${analysis.roleName} berada di skor ${analysis.readinessScore} (${analysis.scoreLabel}). Fokus utama yang tersisa adalah ${onlyGap.skillName}: butuh level ${onlyGap.requiredLevel}, kamu di level ${onlyGap.currentLevel}.`;
+    summary = `Kesiapanmu untuk menjadi ${analysis.roleName} sudah di skor ${analysis.readinessScore} (${analysis.scoreLabel}). Tinggal ${onlyGap.skillName} yang perlu dinaikkan dari level ${onlyGap.currentLevel} ke level ${onlyGap.requiredLevel}.`;
   }
 
   const strengths =
     strengthsList.length > 0
       ? strengthsList.map(
           (s) =>
-            `${s.skillName} sudah memenuhi standar (level ${s.currentLevel} dari ${s.requiredLevel}).`
+            `${s.skillName} sudah sesuai target (level ${s.currentLevel} dari ${s.requiredLevel}).`
         )
-      : ["Belum ada skill yang memenuhi standar penuh pada peran ini; mulai dari skill berbobot Penting."];
+      : ["Belum ada kemampuan yang mencapai target penuh, tapi kamu bisa mulai dari yang paling penting."];
 
   const criticalGaps = gaps.slice(0, 3).map((g) => ({
     skill: g.skillName,
-    detail: `Butuh level ${g.requiredLevel}, kamu di level ${g.currentLevel} (bobot ${g.weight}, gap berbobot ${g.weightedGap}).`,
+    detail: `Target level ${g.requiredLevel}, saat ini level ${g.currentLevel} (prioritas ${g.gapCategory ?? "Tinggi"}).`,
   }));
 
   const nextSteps = [
     gaps[0]
-      ? `Prioritaskan ${gaps[0].skillName} dari level ${gaps[0].currentLevel} ke ${gaps[0].requiredLevel} untuk dampak skor terbesar.`
-      : "Pertahankan kompetensi inti melalui proyek portofolio terbaru.",
+      ? `Fokuskan belajarmu pada ${gaps[0].skillName} (dari level ${gaps[0].currentLevel} ke ${gaps[0].requiredLevel}) agar skormu cepat naik.`
+      : "Pertahankan kemampuanmu dengan rutin mengerjakan proyek baru.",
     gaps[1]
-      ? `Lanjutkan penguatan ${gaps[1].skillName} (target level ${gaps[1].requiredLevel}) melalui latihan terstruktur.`
-      : "Tinjau lowongan aktif yang sesuai dengan profil kompetensimu.",
-    "Tambahkan proyek atau sertifikat tertaut di portofolio sebagai bukti kompetensi nyata.",
+      ? `Setelah itu, lanjutkan dengan melatih ${gaps[1].skillName} hingga level ${gaps[1].requiredLevel}.`
+      : "Cek lowongan yang paling cocok dengan profilmu sekarang.",
+    "Tambahkan proyek atau sertifikat ke portofolio sebagai bukti kemampuanmu.",
   ];
 
   return { summary, strengths, criticalGaps, nextSteps };
@@ -274,24 +274,23 @@ function SkillGapContent() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header & Controls */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:flex-row lg:items-center lg:p-6">
+    <div className="space-y-8">
+      {/* Header & Controls — Clean Assessment Header */}
+      <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">Analisis Skill Gap</Badge>
+            <span className="text-xs font-semibold text-primary">
+              Profil Kompetensi
+            </span>
             <AiBadge />
           </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Pemetaan Gap — {selectedRole.name}
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Seberapa siap kamu menjadi {selectedRole.name}?
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {selectedRole.description}
-          </p>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center print:hidden">
-          <div className="min-w-[210px]">
+          <div className="min-w-[195px]">
             <Select
               aria-label="Pilih peran target"
               value={selectedRoleId}
@@ -312,10 +311,10 @@ function SkillGapContent() {
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             {!hasAnySkillFilled
-              ? "Isi level kamu dulu, minimal perkiraan"
+              ? "Isi level kemampuanmu dulu"
               : isAnalyzing
                 ? "Menyusun analisis..."
-                : "Analisis gap"}
+                : "Perbarui analisis"}
           </Button>
 
           <Button
@@ -327,7 +326,7 @@ function SkillGapContent() {
               )
             }
           >
-            Buat rencana belajar
+            Buat rencana belajarmu
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
 
@@ -335,59 +334,61 @@ function SkillGapContent() {
             type="button"
             variant="secondary"
             onClick={() => window.print()}
-            aria-label="Unduh laporan analisis gap"
+            aria-label="Unduh laporan kesiapan"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
-            Unduh laporan
+            Unduh
           </Button>
         </div>
       </section>
 
-      {/* Score Gauge + Deterministic Narrative */}
-      <section className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-4">
-          <CardHeader className="pb-2">
-            <CardTitle>Skor Kesiapan</CardTitle>
-            <CardDescription>
-              Total bobot peran: {analysis.totalWeightedRequired}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center pt-2">
+      {/* Unified Score Gauge + Deterministic Narrative Band */}
+      <Card>
+        <div className="grid divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          <div className="flex flex-col items-center justify-center p-6 lg:col-span-4">
+            <div className="mb-2 text-center">
+              <p className="text-xs font-semibold text-primary">
+                Kesiapan kariermu
+              </p>
+              <p className="tabular-nums text-xs text-muted-foreground">
+                Total bobot peran: {analysis.totalWeightedRequired}
+              </p>
+            </div>
             <ReadinessGauge
               score={analysis.readinessScore}
               label={analysis.scoreLabel}
-              caption={`Gap berbobot: ${analysis.totalWeightedGap} dari ${analysis.totalWeightedRequired}`}
+              caption={`Selisih berbobot: ${analysis.totalWeightedGap} dari ${analysis.totalWeightedRequired}`}
               isLoading={isAnalyzing}
             />
-            <div className="mt-4 grid w-full grid-cols-2 gap-2 border-t border-border pt-4 text-center text-xs">
-              <div className="rounded-xl bg-background/70 p-2.5">
-                <p className="text-muted-foreground">Terpenuhi</p>
-                <p className="mt-0.5 font-heading text-base font-bold text-success">
-                  {analysis.fulfilledCount} skill
+            <div className="mt-5 grid w-full grid-cols-2 divide-x divide-border border-t border-border pt-4 text-center">
+              <div className="px-2">
+                <p className="text-[11px] font-medium text-muted-foreground">Sudah dikuasai</p>
+                <p className="mt-0.5 tabular-nums text-base font-bold text-success">
+                  {analysis.fulfilledCount} kemampuan
                 </p>
               </div>
-              <div className="rounded-xl bg-background/70 p-2.5">
-                <p className="text-muted-foreground">Perlu ditingkatkan</p>
-                <p className="mt-0.5 font-heading text-base font-bold text-danger">
-                  {analysis.missingCount} skill
+              <div className="px-2">
+                <p className="text-[11px] font-medium text-muted-foreground">Perlu ditingkatkan</p>
+                <p className="mt-0.5 tabular-nums text-base font-bold text-danger">
+                  {analysis.missingCount} kemampuan
                 </p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card className="lg:col-span-8">
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>Ringkasan Analisis</CardTitle>
-              <CardDescription>
-                Dihitung dari level skill kamu saat ini terhadap standar{" "}
-                {selectedRole.name}
-              </CardDescription>
+          <div className="p-6 lg:col-span-8">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <div>
+                <h2 className="font-heading text-base font-semibold text-foreground">
+                  Ringkasan untukmu
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Dibandingkan langsung dengan kebutuhan {selectedRole.name}
+                </p>
+              </div>
+              <AiBadge />
             </div>
-            <AiBadge />
-          </CardHeader>
-          <CardContent className="space-y-4">
+
             {isAnalyzing ? (
               <div className="space-y-3" aria-busy="true">
                 <p className="text-sm font-semibold text-primary">
@@ -400,16 +401,16 @@ function SkillGapContent() {
                 </div>
               </div>
             ) : (
-              <>
-                <p className="rounded-2xl border border-border bg-primary-soft/45 p-4 text-sm leading-relaxed text-foreground">
+              <div className="space-y-5">
+                <p className="border-l-2 border-primary pl-4 text-sm leading-relaxed text-foreground">
                   {narrative.summary}
                 </p>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="rounded-2xl border border-border p-4">
-                    <p className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-foreground">
+                <div className="grid gap-6 border-t border-border pt-4 md:grid-cols-2">
+                  <div>
+                    <p className="mb-2 flex items-center gap-2 font-heading text-xs font-semibold text-foreground">
                       <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-                      Kekuatan Saat Ini
+                      Kemampuan yang sudah kamu kuasai
                     </p>
                     <ul className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
                       {narrative.strengths.map((str) => (
@@ -418,10 +419,10 @@ function SkillGapContent() {
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border border-border p-4">
-                    <p className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-foreground">
+                  <div>
+                    <p className="mb-2 flex items-center gap-2 font-heading text-xs font-semibold text-foreground">
                       <Target className="h-4 w-4 text-primary" aria-hidden="true" />
-                      3 Langkah Berikutnya
+                      Langkah selanjutnya
                     </p>
                     <ol className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
                       {narrative.nextSteps.map((step, i) => (
@@ -432,11 +433,11 @@ function SkillGapContent() {
                     </ol>
                   </div>
                 </div>
-              </>
+              </div>
             )}
-          </CardContent>
-        </Card>
-      </section>
+          </div>
+        </div>
+      </Card>
 
       {/* Gap Bar Chart + What-If Simulator */}
       <section className="grid gap-4 lg:grid-cols-12">
@@ -444,9 +445,9 @@ function SkillGapContent() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Urutan Gap Berbobot</CardTitle>
+                <CardTitle>Urutan kemampuan yang perlu ditingkatkan</CardTitle>
                 <CardDescription>
-                  Diurutkan dari prioritas gap × bobot terbesar
+                  Diurutkan dari yang paling berdampak pada kesiapanmu
                 </CardDescription>
               </div>
               <BarChart3 className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -463,11 +464,11 @@ function SkillGapContent() {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Simulasi &ldquo;Bagaimana jika&rdquo;
+                  Simulasi peningkatan level
                 </CardTitle>
                 <CardDescription>
-                  Geser level untuk melihat perubahan skor secara langsung tanpa
-                  memuat ulang
+                  Coba geser level kemampuan untuk melihat perubahan skormu
+                  secara langsung
                 </CardDescription>
               </div>
               {hasWhatIfChanges ? (

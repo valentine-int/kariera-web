@@ -238,23 +238,16 @@ function KompetensiContent() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:flex-row lg:items-center lg:p-6">
+    <div className="space-y-8">
+      {/* Header — Clean Intelligence Style */}
+      <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">Peta Kompetensi</Badge>
-            <Badge variant="outline">
-              Skor {selectedRole.name}: {analysis.readinessScore} ({analysis.scoreLabel})
-            </Badge>
-          </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Pemetaan Kompetensi Industri
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Klik skill mana saja untuk melihat definisi, bukti portofolio, dan
-            memperbarui levelmu secara langsung.
+          <p className="text-xs font-semibold tabular-nums text-primary">
+            Pemetaan kemampuan · {selectedRole.name} ({analysis.readinessScore}/100)
           </p>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Peta kemampuanmu
+          </h1>
         </div>
 
         <div className="min-w-[220px]">
@@ -273,7 +266,7 @@ function KompetensiContent() {
       </section>
 
       {/* Filters */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {CATEGORY_OPTIONS.map((cat) => {
             const active = categoryFilter === cat;
@@ -324,9 +317,9 @@ function KompetensiContent() {
           <div className="grid gap-4 lg:grid-cols-12">
             <Card className="lg:col-span-7">
               <CardHeader>
-                <CardTitle>Radar 4 Kategori Kompetensi</CardTitle>
+                <CardTitle>Perbandingan per kategori</CardTitle>
                 <CardDescription>
-                  Perbandingan rata-rata level kamu terhadap standar{" "}
+                  Rata-rata level kemampuanmu dibandingkan dengan target{" "}
                   {selectedRole.name}
                 </CardDescription>
               </CardHeader>
@@ -337,19 +330,19 @@ function KompetensiContent() {
 
             <Card className="lg:col-span-5">
               <CardHeader>
-                <CardTitle>Ringkasan Per Kategori</CardTitle>
+                <CardTitle>Ringkasan per kategori</CardTitle>
                 <CardDescription>
-                  Rata-rata level kamu vs standar industri (skala 0–5)
+                  Rata-rata levelmu saat ini dibandingkan target peran (skala 0–5)
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="divide-y divide-border pt-0">
                 {radarData.map((point) => (
                   <div
                     key={point.category}
-                    className="rounded-xl border border-border bg-background/50 p-3.5"
+                    className="py-3.5 first:pt-1 last:pb-1"
                   >
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-heading font-bold text-foreground">
+                      <span className="font-heading font-semibold text-foreground">
                         {point.category}
                       </span>
                       <Badge
@@ -358,6 +351,7 @@ function KompetensiContent() {
                             ? "success"
                             : "soft"
                         }
+                        className="tabular-nums"
                       >
                         {point.userAverage} / {point.requiredAverage}
                       </Badge>

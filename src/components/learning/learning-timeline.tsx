@@ -8,7 +8,6 @@ import {
   Clock,
   GripVertical,
   PlayCircle,
-  Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,10 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { RESOURCE_MAP, SKILL_MAP } from "@/lib/data";
-import {
-  getLearningStatusLabel,
-  LEARNING_PHASES,
-} from "@/lib/learning-path";
+import { LEARNING_PHASES } from "@/lib/learning-path";
 import { getEffectiveResourceHours, scheduleItemsIntoWeeks } from "@/lib/recommend";
 import { cn } from "@/lib/utils";
 import type { LearningItemStatus, LearningPath, LearningPathItem } from "@/types";
@@ -32,14 +28,6 @@ interface LearningTimelineProps {
   learningPath: LearningPath;
   onStatusChange: (itemId: string, status: LearningItemStatus) => void;
   onUpdateItems: (items: LearningPathItem[]) => void;
-}
-
-function getStatusBadgeVariant(
-  status: LearningItemStatus
-): "success" | "warning" | "outline" {
-  if (status === "Selesai") return "success";
-  if (status === "Sedang") return "warning";
-  return "outline";
 }
 
 export function LearningTimeline({
@@ -83,7 +71,6 @@ export function LearningTimeline({
     const [moved] = reorderedPhase.splice(localIdx, 1);
     reorderedPhase.splice(targetIdx, 0, moved);
 
-    // Reconstruct full item list preserving positions of other phases
     let cursor = 0;
     const nextItems = learningPath.items.map((item) => {
       if (item.phase !== phase) return item;
@@ -114,11 +101,10 @@ export function LearningTimeline({
     const targetIndex = remaining.findIndex((it) => it.id === targetItem.id);
     if (targetIndex === -1) return;
 
-    const updatedDragged: LearningPathItem = {
+    remaining.splice(targetIndex, 0, {
       ...draggedItem,
       phase: targetItem.phase,
-    };
-    remaining.splice(targetIndex, 0, updatedDragged);
+    });
     onUpdateItems(remaining);
 
     setDraggedItemId(null);
@@ -146,24 +132,21 @@ export function LearningTimeline({
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle>Timeline Learning Path (3 Fase)</CardTitle>
-            <CardDescription>
-              Seret kartu di desktop atau gunakan tombol naik/turun untuk
-              menyesuaikan urutan belajar
-            </CardDescription>
-          </div>
-          <Badge variant="soft" className="self-start sm:self-auto">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {learningPath.items.length} materi terjadwal
-          </Badge>
+      <CardHeader className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <CardTitle>Tahapan belajarmu</CardTitle>
+          <CardDescription>
+            Mulai dari dasar, lalu lanjut ke materi berikutnya. Kamu bisa
+            menggeser atau mengubah urutan kapan saja.
+          </CardDescription>
         </div>
+        <span className="tabular-nums text-xs font-semibold text-primary">
+          {learningPath.items.length} materi terjadwal
+        </span>
       </CardHeader>
 
-      <CardContent>
-        <div className="relative space-y-6">
+      <CardContent className="pt-6">
+        <div className="relative space-y-8 before:absolute before:top-4 before:bottom-4 before:left-4 before:hidden before:w-px before:bg-border sm:before:block">
           {LEARNING_PHASES.map((phaseMeta, phaseIdx) => {
             const phaseItems = learningPath.items.filter(
               (item) => item.phase === phaseMeta.phase
@@ -201,50 +184,59 @@ export function LearningTimeline({
                   }
                 }}
                 className={cn(
-                  "relative rounded-2xl border bg-background/50 p-4 transition-colors sm:p-5",
+                  "relative rounded-xl border bg-background/40 p-4 transition-colors sm:ml-10 sm:p-5",
                   isPhaseDropTarget
-                    ? "border-primary bg-primary-soft/40"
+                    ? "border-primary bg-primary-soft/35"
                     : "border-border"
                 )}
               >
+                {/* Phase Marker on Timeline Rail */}
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:flex absolute top-5 -left-14 h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-surface font-heading tabular-nums text-xs font-bold text-primary shadow-2xs"
+                >
+                  0{phaseIdx + 1}
+                </span>
+
                 {/* Phase Header */}
-                <div className="mb-4 flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary font-heading text-sm font-extrabold text-primary-foreground">
-                      {phaseIdx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-                          Fase {phaseMeta.phase}: {phaseMeta.title}
-                        </h3>
-                        <Badge variant="soft">
-                          {phaseCompleted}/{phaseItems.length} selesai
-                        </Badge>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {phaseMeta.description}
-                      </p>
+                <div className="mb-3 flex flex-col justify-between gap-2 border-b border-border pb-3 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-semibold tracking-wider text-primary uppercase">
+                        Fase {phaseMeta.phase}
+                      </span>
+                      <span className="text-muted-foreground" aria-hidden="true">
+                        ·
+                      </span>
+                      <h3 className="font-heading text-base font-bold text-foreground">
+                        {phaseMeta.title}
+                      </h3>
                     </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {phaseMeta.description}
+                    </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <Badge variant="outline">
-                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
+                    <Badge variant="soft" className="tabular-nums">
+                      {phaseCompleted}/{phaseItems.length} selesai
+                    </Badge>
+                    <Badge variant="outline" className="tabular-nums">
+                      <Clock className="h-3 w-3 text-primary" aria-hidden="true" />
                       {phaseHours} jam ·{" "}
-                      {phaseWeeks > 0 ? `~${phaseWeeks} minggu` : "0 minggu"}
+                      {phaseWeeks > 0 ? `~${phaseWeeks} mgg` : "0 mgg"}
                     </Badge>
                   </div>
                 </div>
 
-                {/* Phase Courses */}
+                {/* Phase Courses List (Clean Editorial Rows) */}
                 {phaseItems.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-border bg-surface/60 px-4 py-5 text-center text-xs text-muted-foreground">
-                    Tidak ada materi pada fase ini untuk profil skill saat ini.
-                    Kamu bisa menyeret materi dari fase lain ke sini jika perlu.
+                  <p className="py-4 text-center text-xs text-muted-foreground">
+                    Tidak ada materi pada fase ini untuk profil saat ini. Seret
+                    materi dari fase lain jika diperlukan.
                   </p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="divide-y divide-border rounded-lg border border-border bg-surface">
                     {phaseItems.map((item, idx) => {
                       const resource = RESOURCE_MAP[item.resourceId];
                       if (!resource) return null;
@@ -301,72 +293,72 @@ export function LearningTimeline({
                             setDragOverPhase(null);
                           }}
                           className={cn(
-                            "flex flex-col justify-between gap-4 rounded-2xl border bg-surface p-4 shadow-2xs transition-all lg:flex-row lg:items-center",
+                            "flex flex-col justify-between gap-3 p-4 transition-colors lg:flex-row lg:items-center",
                             isDragging && "opacity-50",
-                            isDragOver
-                              ? "border-primary ring-2 ring-primary/30"
-                              : "border-border"
+                            isDragOver && "bg-primary-soft/45"
                           )}
                         >
                           <div className="flex min-w-0 flex-1 items-start gap-3">
                             <span
                               aria-hidden="true"
                               title="Seret untuk mengubah urutan"
-                              className="mt-0.5 hidden h-10 w-8 shrink-0 cursor-grab items-center justify-center rounded-lg text-muted-foreground hover:bg-primary-soft hover:text-primary active:cursor-grabbing lg:inline-flex"
+                              className="mt-0.5 hidden h-9 w-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground hover:bg-primary-soft hover:text-primary active:cursor-grabbing lg:inline-flex"
                             >
                               <GripVertical className="h-4 w-4" />
                             </span>
 
-                            <div className="min-w-0 flex-1 space-y-2">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-heading text-sm font-bold text-foreground sm:text-base">
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center gap-2">
+                                {item.status === "Selesai" ? (
+                                  <CheckCircle2
+                                    className="h-4 w-4 shrink-0 text-success"
+                                    aria-hidden="true"
+                                  />
+                                ) : item.status === "Sedang" ? (
+                                  <PlayCircle
+                                    className="h-4 w-4 shrink-0 text-warning"
+                                    aria-hidden="true"
+                                  />
+                                ) : null}
+                                <span
+                                  className={cn(
+                                    "font-heading text-sm font-semibold sm:text-[15px]",
+                                    item.status === "Selesai"
+                                      ? "text-muted-foreground line-through"
+                                      : "text-foreground"
+                                  )}
+                                >
                                   {resource.title}
                                 </span>
-                                <Badge variant={getStatusBadgeVariant(item.status)}>
-                                  {item.status === "Selesai" ? (
-                                    <CheckCircle2
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                  ) : item.status === "Sedang" ? (
-                                    <PlayCircle
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                  ) : null}
-                                  {getLearningStatusLabel(item.status)}
-                                </Badge>
                               </div>
 
-                              <p className="text-xs leading-relaxed text-muted-foreground">
+                              <p className="line-clamp-1 text-xs text-muted-foreground">
                                 {item.reason}
                               </p>
 
-                              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
                                 {weekLabel ? (
-                                  <Badge variant="outline">{weekLabel}</Badge>
+                                  <span className="font-semibold text-primary">
+                                    {weekLabel}
+                                  </span>
                                 ) : null}
-                                <Badge variant="outline">
-                                  <Clock
-                                    className="h-3 w-3 text-primary"
-                                    aria-hidden="true"
-                                  />
+                                <span className="tabular-nums">
                                   {effectiveHours} jam
-                                </Badge>
-                                <Badge variant="outline">
-                                  {resource.provider}
-                                </Badge>
-                                {skillIdsToShow.map((skillId) => (
-                                  <Badge key={skillId} variant="soft">
-                                    {SKILL_MAP[skillId]?.name ?? skillId}
-                                  </Badge>
-                                ))}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {skillIdsToShow
+                                    .map(
+                                      (skillId) =>
+                                        SKILL_MAP[skillId]?.name ?? skillId
+                                    )
+                                    .join(", ")}
+                                </span>
                               </div>
                             </div>
                           </div>
 
-                          {/* Reorder & Status Controls */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 lg:justify-end lg:pt-0">
                             <div className="flex items-center gap-1.5 lg:hidden">
                               <button
                                 type="button"
@@ -379,7 +371,7 @@ export function LearningTimeline({
                                   )
                                 }
                                 aria-label={`Naikkan urutan ${resource.title}`}
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
                                 <ArrowUp className="h-4 w-4" />
                               </button>
@@ -394,7 +386,7 @@ export function LearningTimeline({
                                   )
                                 }
                                 aria-label={`Turunkan urutan ${resource.title}`}
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
                                 <ArrowDown className="h-4 w-4" />
                               </button>

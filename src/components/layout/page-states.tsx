@@ -84,8 +84,8 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = "Data belum dapat dimuat",
-  description = "Terjadi kendala saat menyiapkan tampilan. Silakan muat ulang bagian ini.",
+  title = "Bagian ini belum bisa dimuat",
+  description = "Terjadi kendala saat menyiapkan tampilan. Coba muat ulang sebentar lagi.",
   onRetry,
   className,
 }: ErrorStateProps) {
@@ -114,16 +114,16 @@ export function ErrorState({
 
 export function AiBadge({ className }: { className?: string }) {
   return (
-    <Tooltip content="Hasil dihitung dari aturan, bukan model bahasa">
+    <Tooltip content="Hasil dihitung otomatis berdasarkan data profil dan progresmu">
       <span
         tabIndex={0}
         className={cn(
-          "inline-flex cursor-help items-center gap-1.5 rounded-full border border-border bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex cursor-help items-center gap-1.5 rounded-md border border-border bg-primary-soft/75 px-2.5 py-0.5 text-[11px] font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
-        <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-        Ringkasan dibuat tanpa AI
+        <Cpu className="h-3 w-3" aria-hidden="true" />
+        Analisis otomatis
       </span>
     </Tooltip>
   );

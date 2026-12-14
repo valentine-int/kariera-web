@@ -75,10 +75,10 @@ export function BottomNav() {
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
-                    ? "text-primary font-bold"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "font-semibold text-primary before:absolute before:top-0 before:h-0.5 before:w-7 before:rounded-full before:bg-primary"
+                    : "font-medium text-muted-foreground hover:text-foreground"
                 )}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />

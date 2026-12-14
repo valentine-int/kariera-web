@@ -4,21 +4,22 @@ import * as React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
-  Briefcase,
   CheckCircle2,
   Circle,
   Flame,
-  FolderKanban,
-  ShieldCheck,
   TrendingUp,
 } from "lucide-react";
 import { ReadinessGauge } from "@/components/charts/readiness-gauge";
 import { TrendLineChart, type TrendPoint } from "@/components/charts/trend-line-chart";
+import {
+  JobEmblem,
+  LearningEmblem,
+  PortfolioEmblem,
+  ReadinessEmblem,
+} from "@/components/dashboard/dashboard-emblems";
 import { EmptyState, PageSkeleton } from "@/components/layout/page-states";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { JOBS, RESOURCE_MAP, RESOURCES, ROLE_MAP, ROLES, SKILL_MAP } from "@/lib/data";
 import { calculateLearningProgress } from "@/lib/learning-path";
 import { matchAllJobs } from "@/lib/matching";
@@ -76,9 +77,9 @@ export default function DashboardPage() {
 
   const learningStats = React.useMemo(() => {
     const base = calculateLearningProgress(activeLearningPath, RESOURCE_MAP);
-    const nextItem = activeLearningPath?.items.find(
-      (i) => i.status === "Sedang"
-    ) ?? activeLearningPath?.items.find((i) => i.status !== "Selesai");
+    const nextItem =
+      activeLearningPath?.items.find((i) => i.status === "Sedang") ??
+      activeLearningPath?.items.find((i) => i.status !== "Selesai");
     const nextResourceTitle = nextItem
       ? RESOURCE_MAP[nextItem.resourceId]?.title ?? null
       : null;
@@ -86,9 +87,6 @@ export default function DashboardPage() {
       ...base,
       nextResourceTitle,
       totalWeeks: activeLearningPath?.totalWeeks ?? 0,
-      roleName: activeLearningPath
-        ? ROLE_MAP[activeLearningPath.roleId]?.name ?? activeLearningPath.roleId
-        : null,
     };
   }, [activeLearningPath]);
 
@@ -112,12 +110,7 @@ export default function DashboardPage() {
     const filtered = snapshots.filter((s) => s.roleId === primaryRole.id);
     const source = filtered.length > 0 ? filtered : snapshots;
     if (source.length === 0) {
-      return [
-        {
-          label: "Saat ini",
-          value: analysis.readinessScore,
-        },
-      ];
+      return [{ label: "Saat ini", value: analysis.readinessScore }];
     }
     return source.map((snap) => ({
       label: formatDateID(snap.createdAt),
@@ -132,16 +125,16 @@ export default function DashboardPage() {
         id: "step-gap",
         done: analysis.missingCount === 0,
         title: firstGap
-          ? `Tutup gap ${firstGap.skillName} (level ${firstGap.currentLevel} -> ${firstGap.requiredLevel})`
-          : "Seluruh skill peran target sudah memenuhi standar",
+          ? `Tingkatkan ${firstGap.skillName} (level ${firstGap.currentLevel} → ${firstGap.requiredLevel})`
+          : "Semua kemampuan peran sudah sesuai",
         href: "/skill-gap",
       },
       {
         id: "step-learn",
         done: learningStats.percent === 100 && learningStats.total > 0,
         title: learningStats.nextResourceTitle
-          ? `Lanjutkan materi "${learningStats.nextResourceTitle}"`
-          : "Susun jalur belajar dari gap prioritas",
+          ? `Lanjutkan "${learningStats.nextResourceTitle}"`
+          : "Buat rencana belajarmu",
         href: "/belajar",
       },
       {
@@ -149,361 +142,308 @@ export default function DashboardPage() {
         done: portfolio.length >= 3,
         title:
           portfolio.length > 0
-            ? `Portofolio memiliki ${portfolio.length} bukti skill tertaut`
+            ? `${portfolio.length} karya tersimpan di portofolio`
             : "Tambahkan proyek pertama ke portofolio",
         href: "/portofolio",
       },
       {
         id: "step-job",
         done: applications.length > 0,
-        title:
-          topJobs[0]
-            ? `Tinjau lowongan ${topJobs[0].job.title} (${topJobs[0].matchScore}% kecocokan)`
-            : "Eksplorasi lowongan sesuai profilmu",
+        title: topJobs[0]
+          ? `Cek lowongan ${topJobs[0].job.title} (${topJobs[0].matchScore}%)`
+          : "Lihat lowongan yang cocok",
         href: "/lowongan",
       },
     ];
-  }, [analysis.missingCount, topGaps, learningStats, portfolio.length, applications.length, topJobs]);
+  }, [
+    analysis.missingCount,
+    topGaps,
+    learningStats,
+    portfolio.length,
+    applications.length,
+    topJobs,
+  ]);
 
   if (!hasHydrated) {
     return <PageSkeleton />;
   }
 
+  const summaryHighlights = [
+    {
+      href: "/skill-gap",
+      emblem: <ReadinessEmblem />,
+      title: `Skor Kesiapan ${analysis.readinessScore}/100`,
+      subtitle: `${analysis.scoreLabel} · ${primaryRole.name}`,
+    },
+    {
+      href: "/belajar",
+      emblem: <LearningEmblem />,
+      title: `Progres Belajar ${learningStats.percent}%`,
+      subtitle:
+        learningStats.total > 0
+          ? `${learningStats.completed} dari ${learningStats.total} materi selesai`
+          : "Susun rencana belajarmu",
+    },
+    {
+      href: "/portofolio",
+      emblem: <PortfolioEmblem />,
+      title: `${portfolio.length} Karya Portofolio`,
+      subtitle: `Kelengkapan profil ${portfolioCompleteness.percent}%`,
+    },
+    {
+      href: "/lowongan",
+      emblem: <JobEmblem />,
+      title: topJobs[0]
+        ? `${topJobs[0].matchScore}% Kecocokan Tertinggi`
+        : "Lowongan Pilihan",
+      subtitle: topJobs[0]
+        ? `${topJobs[0].job.title}`
+        : "Jelajahi peluang karier",
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Greeting Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:flex-row sm:items-center sm:p-6">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">{primaryRole.name}</Badge>
-            {user?.university ? (
-              <span className="text-xs font-medium text-muted-foreground">
-                {user.university} · {user.major} (Sem. {user.semester})
-              </span>
-            ) : null}
-          </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Halo, {user?.name ?? "Mahasiswa"}
+    <div className="space-y-10">
+      {/* Clean Welcoming Header */}
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Hai, {user?.name ?? "Kamu"}! Yuk, lihat perkembangan kariermu.
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Ringkasan kesiapan karier, prioritas belajar, dan kecocokan
-            lowonganmu hari ini.
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>Target peran: {primaryRole.name}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 font-medium text-primary">
+              <Flame className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+              {user?.streakDays ?? 0} hari belajar rutin
+            </span>
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
+          <Link
+            href="/belajar"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary-soft/45"
+          >
+            Lanjutkan belajar
+          </Link>
           <Link
             href="/skill-gap"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-dark"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
           >
-            Analisis gap
+            Cek kemampuan
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
-      {/* Top KPI Row */}
-      <section className="grid gap-4 lg:grid-cols-12">
-        {/* Kesiapan Kamu Card */}
-        <Card className="lg:col-span-4">
-          <CardHeader className="pb-2">
-            <CardTitle>Kesiapan kamu</CardTitle>
-            <CardDescription>
-              Terhadap standar {primaryRole.name}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center pt-2">
-            <ReadinessGauge
-              score={analysis.readinessScore}
-              label={analysis.scoreLabel}
-              caption={`${analysis.fulfilledCount} dari ${analysis.items.length} skill sesuai`}
-            />
-            <div className="mt-4 grid w-full grid-cols-2 gap-2 border-t border-border pt-4 text-center text-xs">
-              <div className="rounded-xl bg-background/70 p-2.5">
-                <p className="text-muted-foreground">Gap berbobot</p>
-                <p className="mt-0.5 font-heading text-base font-bold text-foreground">
-                  {analysis.totalWeightedGap} / {analysis.totalWeightedRequired}
-                </p>
-              </div>
-              <div className="rounded-xl bg-background/70 p-2.5">
-                <p className="text-muted-foreground">Skill kurang</p>
-                <p className="mt-0.5 font-heading text-base font-bold text-foreground">
-                  {analysis.missingCount} skill
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* MySkill-Inspired Clean Visual Summary Strip */}
+      <section className="space-y-4">
+        <div className="text-center sm:text-left">
+          <h2 className="font-heading text-lg font-bold text-foreground">
+            Rintis Kariermu Bersama Kariera
+          </h2>
+        </div>
 
-        {/* Top 3 Gap */}
-        <Card className="lg:col-span-5">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
-            <div>
-              <CardTitle>Top 3 Gap Prioritas</CardTitle>
-              <CardDescription>
-                Urutan berdasarkan dampak bobot tertinggi
-              </CardDescription>
-            </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {summaryHighlights.map((item) => (
             <Link
-              href="/skill-gap"
-              className="text-xs font-semibold text-primary hover:underline"
+              key={item.href}
+              href={item.href}
+              className="group flex flex-col items-center rounded-xl border border-border bg-surface px-5 py-6 text-center shadow-[0_2px_10px_rgba(31,58,110,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_6px_18px_rgba(31,58,110,0.08)]"
             >
-              Semua skill
+              <div className="mb-4 transition-transform duration-150 group-hover:scale-105">
+                {item.emblem}
+              </div>
+              <h3 className="font-heading text-sm font-bold text-foreground group-hover:text-primary">
+                {item.title}
+              </h3>
+              <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+                {item.subtitle}
+              </p>
             </Link>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {topGaps.length > 0 ? (
-              topGaps.map((gap) => (
-                <div
-                  key={gap.skillId}
-                  className="rounded-xl border border-border bg-background/60 p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-heading text-sm font-bold text-foreground">
-                        {gap.skillName}
-                      </span>
-                      {gap.hasEvidence ? (
-                        <Badge variant="success">
-                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                          Didukung bukti
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <Badge variant={getGapBadgeVariant(gap.gapCategory)}>
-                      {gap.gapCategory ?? "Sesuai"}
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>
-                      Level kamu:{" "}
-                      <strong className="text-foreground">
-                        {gap.currentLevel}
-                      </strong>{" "}
-                      · Diminta:{" "}
-                      <strong className="text-foreground">
-                        {gap.requiredLevel}
-                      </strong>
-                    </span>
-                    <span>Gap berbobot: {gap.weightedGap}</span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <EmptyState
-                title="Tidak ada gap tersisa"
-                description="Seluruh skill pada peran ini sudah memenuhi level yang diminta."
-              />
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Streak, Portfolio & Learning Summary */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1">
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Streak Belajar</CardTitle>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-soft text-warning">
-                  <Flame className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="font-heading text-3xl font-extrabold text-foreground">
-                {user?.streakDays ?? 0} hari
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Target rutin: {user?.preferences.hoursPerWeek ?? 4} jam/minggu
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Progres Jalur Belajar</CardTitle>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                  <BookOpen className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
-              <div className="flex items-baseline justify-between">
-                <span className="font-heading text-2xl font-extrabold text-primary">
-                  {learningStats.percent}%
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {learningStats.completed} / {learningStats.total} materi
-                </span>
-              </div>
-              <Progress value={learningStats.percent} />
-              {learningStats.total > 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  {learningStats.inProgress} sedang dipelajari ·{" "}
-                  {learningStats.totalHours} jam (~{learningStats.totalWeeks} minggu)
-                </p>
-              ) : null}
-              <Link
-                href="/belajar"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-              >
-                Lanjutkan belajar
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </CardContent>
-          </Card>
+          ))}
         </div>
       </section>
 
-      {/* Trend & Checklist Row */}
-      <section className="grid gap-4 lg:grid-cols-12">
+      {/* Focal Readiness Overview + Next Actions */}
+      <section className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle>Tren Skor Kesiapan</CardTitle>
-              <CardDescription>
-                Riwayat perkembangan skor pada peran {primaryRole.name}
-              </CardDescription>
+          <div className="grid divide-y divide-border md:grid-cols-12 md:divide-x md:divide-y-0">
+            <div className="flex flex-col items-center justify-center p-6 md:col-span-5">
+              <p className="mb-2 text-xs font-semibold text-primary">
+                Kesiapan kariermu
+              </p>
+              <ReadinessGauge
+                score={analysis.readinessScore}
+                label={analysis.scoreLabel}
+                caption={`${analysis.fulfilledCount} dari ${analysis.items.length} sesuai`}
+              />
             </div>
-            <TrendingUp className="h-5 w-5 text-primary" aria-hidden="true" />
+
+            <div className="flex flex-col justify-between p-6 md:col-span-7">
+              <div>
+                <div className="flex items-center justify-between pb-3">
+                  <h2 className="font-heading text-base font-semibold text-foreground">
+                    Kemampuan yang perlu ditingkatkan
+                  </h2>
+                  <Link
+                    href="/skill-gap"
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
+                    Detail
+                  </Link>
+                </div>
+
+                {topGaps.length > 0 ? (
+                  <div className="divide-y divide-border border-t border-border">
+                    {topGaps.map((gap) => (
+                      <Link
+                        key={gap.skillId}
+                        href={`/kompetensi?skill=${gap.skillId}`}
+                        className="flex min-h-[52px] items-center justify-between gap-3 py-3 transition-colors hover:text-primary"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {gap.skillName}
+                          </p>
+                          <p className="tabular-nums text-xs text-muted-foreground">
+                            Level {gap.currentLevel} → {gap.requiredLevel}
+                          </p>
+                        </div>
+                        <Badge
+                          variant={getGapBadgeVariant(gap.gapCategory)}
+                          className="shrink-0"
+                        >
+                          {gap.gapCategory ?? "Sesuai"}
+                        </Badge>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    title="Semua kemampuan sudah sesuai"
+                    description="Kamu siap melamar posisi sesuai peran ini."
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-5">
+          <CardHeader className="pb-2">
+            <CardTitle>Langkah selanjutnya</CardTitle>
+            <CardDescription className="text-xs">
+              Hal kecil yang bisa kamu lakukan hari ini
+            </CardDescription>
           </CardHeader>
           <CardContent>
+            <div className="divide-y divide-border">
+              {nextSteps.map((step) => (
+                <Link
+                  key={step.id}
+                  href={step.href}
+                  className="flex min-h-[50px] items-center gap-3 py-3 text-sm transition-colors hover:text-primary"
+                >
+                  {step.done ? (
+                    <CheckCircle2
+                      className="h-4 w-4 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Circle
+                      className="h-4 w-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="flex-1 text-xs font-medium text-foreground sm:text-sm">
+                    {step.title}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Score Trend + Top Job Matches */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-5">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <div>
+              <CardTitle>Perkembangan skor</CardTitle>
+              <CardDescription className="text-xs">
+                {primaryRole.name}
+              </CardDescription>
+            </div>
+            <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
+          </CardHeader>
+          <CardContent className="pt-2">
             <TrendLineChart data={trendData} valueLabel="Skor kesiapan" />
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>Langkah Berikutnya</CardTitle>
-            <CardDescription>
-              Checklist terarah untuk menaikkan kesiapanmu
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
-            {nextSteps.map((step) => (
-              <Link
-                key={step.id}
-                href={step.href}
-                className="flex min-h-[48px] items-start gap-3 rounded-xl border border-border bg-background/50 p-3 text-sm transition-colors hover:bg-primary-soft/50"
-              >
-                {step.done ? (
-                  <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-success"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Circle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="flex-1 font-medium text-foreground">
-                  {step.title}
-                </span>
-                <ArrowRight
-                  className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
-
-            <div className="rounded-xl border border-border bg-background/50 p-3 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <FolderKanban className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Kelengkapan Portofolio ({portfolio.length} item)
-                </span>
-                <span className="font-heading font-bold text-primary">
-                  {portfolioCompleteness.percent}%
-                </span>
-              </div>
-              <Progress
-                value={portfolioCompleteness.percent}
-                className="mt-2 h-2"
-                aria-label="Kelengkapan portofolio"
-              />
-              {portfolioCompleteness.missingSuggestions[0] ? (
-                <p className="mt-1.5 text-muted-foreground">
-                  Saran: {portfolioCompleteness.missingSuggestions[0]}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
-              <Link
-                href="/portofolio"
-                className="flex items-center gap-1.5 font-semibold text-primary hover:underline"
-              >
-                <FolderKanban className="h-4 w-4" aria-hidden="true" />
-                Kelola portofolio
-              </Link>
-              <span className="flex items-center gap-1.5">
-                <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
-                {applications.length} lamaran aktif
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Top 3 Job Matches */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="space-y-4 lg:col-span-7">
+          <div className="flex items-center justify-between">
             <h2 className="font-heading text-lg font-bold text-foreground">
-              3 Lowongan Paling Cocok
+              Lowongan yang cocok untukmu
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Diurutkan berdasarkan skor kecocokan terhadap profil skill saat ini
-            </p>
+            <Link
+              href="/lowongan"
+              className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-primary hover:underline sm:text-sm"
+            >
+              Lihat semua
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link
-            href="/lowongan"
-            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Lihat semua
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {topJobs.map((match) => (
-            <Card key={match.job.id} className="flex flex-col justify-between">
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-base">{match.job.title}</CardTitle>
-                    <CardDescription>{match.job.company}</CardDescription>
-                  </div>
-                  <Badge variant={match.matchScore >= 70 ? "success" : "soft"}>
-                    Kecocokan: {match.matchScore}%
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex flex-wrap gap-1.5 text-xs">
-                  <Badge variant="outline">{match.job.location}</Badge>
-                  <Badge variant="outline">{match.job.workMode}</Badge>
-                  <Badge variant="outline">{match.job.type}</Badge>
-                </div>
-                <p className="text-xs font-semibold text-foreground">
-                  {formatSalaryMillions(
-                    match.job.salaryMinMillion,
-                    match.job.salaryMaxMillion
-                  )}
-                  <span className="font-normal text-muted-foreground"> / bulan</span>
-                </p>
+          <div className="grid gap-3">
+            {topJobs.map((match) => {
+              const salary = formatSalaryMillions(
+                match.job.salaryMinMillion,
+                match.job.salaryMaxMillion
+              );
+              return (
                 <Link
+                  key={match.job.id}
                   href={`/lowongan/${match.job.id}`}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-primary-soft/50 px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft"
+                  className="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-surface p-4 shadow-[0_2px_10px_rgba(31,58,110,0.03)] transition-all hover:border-primary/35 sm:flex-row sm:items-center"
                 >
-                  Lihat kecocokan
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span>{match.job.company}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {match.job.location} ({match.job.workMode})
+                      </span>
+                    </div>
+                    <h3 className="mt-0.5 truncate font-heading text-base font-semibold text-foreground group-hover:text-primary">
+                      {match.job.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    {salary ? (
+                      <span className="tabular-nums text-xs font-medium text-muted-foreground">
+                        {salary}
+                      </span>
+                    ) : null}
+                    <Badge
+                      variant={match.matchScore >= 70 ? "success" : "soft"}
+                      className="tabular-nums"
+                    >
+                      {match.matchScore}% cocok
+                    </Badge>
+                  </div>
                 </Link>
-              </CardContent>
-            </Card>
-          ))}
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

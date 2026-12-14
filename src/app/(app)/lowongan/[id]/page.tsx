@@ -216,9 +216,9 @@ export default function LowonganDetailPage() {
         <Card>
           <CardHeader className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <CardTitle>Rincian Kecocokan Skor</CardTitle>
+              <CardTitle>Kecocokan dengan kemampuanmu</CardTitle>
               <CardDescription>
-                Skor kecocokan kamu saat ini:{" "}
+                Skor kecocokanmu saat ini:{" "}
                 <strong className="text-primary">{match.matchScore}%</strong> (
                 {match.scoreLabel})
               </CardDescription>
@@ -244,12 +244,12 @@ export default function LowonganDetailPage() {
                     className="h-4 w-4 text-success"
                     aria-hidden="true"
                   />
-                  Skill Terpenuhi ({match.fulfilledSkills.length})
+                  Kemampuan yang sudah sesuai ({match.fulfilledSkills.length})
                 </h2>
 
                 {match.fulfilledSkills.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    Belum ada skill persyaratan yang mencapai level minimum.
+                    Belum ada kemampuan yang mencapai level minimum pekerjaan ini.
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -277,13 +277,13 @@ export default function LowonganDetailPage() {
                     className="h-4 w-4 text-warning"
                     aria-hidden="true"
                   />
-                  Skill Kurang ({match.missingSkills.length})
+                  Masih perlu ditingkatkan ({match.missingSkills.length})
                 </h2>
 
                 {match.missingSkills.length === 0 ? (
                   <p className="text-xs text-success">
-                    Seluruh skill yang dibutuhkan lowongan ini sudah kamu
-                    penuhi!
+                    Semua kemampuan yang dibutuhkan pekerjaan ini sudah kamu
+                    kuasai!
                   </p>
                 ) : (
                   <div className="space-y-2">

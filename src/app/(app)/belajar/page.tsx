@@ -6,11 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Compass,
   Sparkles,
-  Target,
 } from "lucide-react";
 import {
   ComposePathDialog,
@@ -21,7 +19,6 @@ import { LearningSummaryCards } from "@/components/learning/learning-summary-car
 import { LearningTimeline } from "@/components/learning/learning-timeline";
 import { MissingCourseSkills } from "@/components/learning/missing-course-skills";
 import { AiBadge, EmptyState, PageSkeleton } from "@/components/layout/page-states";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -291,7 +288,7 @@ function BelajarContent() {
 
       setIsComposing(false);
       toast({
-        title: "Jalur belajar berhasil disusun",
+        title: "Rencana belajarmu siap",
         description: `${generated.items.length} materi (${generated.totalHours} jam) dijadwalkan untuk ${generated.totalWeeks} minggu.`,
         variant: "success",
       });
@@ -446,37 +443,25 @@ function BelajarContent() {
 
   return (
     <div className="space-y-6">
-      {/* A. Header Halaman */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:flex-row lg:items-center lg:p-6">
-        <div className="space-y-2">
+      {/* Header Halaman — Clean & Ringkas */}
+      <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center">
+        <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              Jalur Pembelajaran Terarah
-            </Badge>
+            <span className="text-xs font-semibold text-primary">
+              {selectedRole.name} · Kesiapan {analysis.readinessScore} ({analysis.scoreLabel})
+            </span>
             <AiBadge />
           </div>
 
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Belajar
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Rencana belajarmu
           </h1>
 
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Rencana belajar bertahap yang disusun otomatis dari hasil analisis
-            Skill Gap kamu untuk menutup kesenjangan kompetensi secara terukur.
+          <p className="max-w-xl text-sm text-muted-foreground">
+            {analysis.missingCount > 0
+              ? `Ada ${analysis.missingCount} kemampuan yang bisa kamu tingkatkan bertahap dari dasar.`
+              : "Tidak ada gap yang perlu ditutup untuk peran ini."}
           </p>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Badge variant="outline">Role tujuan: {selectedRole.name}</Badge>
-            <Badge variant="soft">
-              Readiness score: {analysis.readinessScore} ({analysis.scoreLabel})
-            </Badge>
-            <Badge variant={analysis.missingCount > 0 ? "warning" : "success"}>
-              {analysis.missingCount > 0
-                ? `${analysis.missingCount} skill perlu ditingkatkan`
-                : "Tidak ada gap yang perlu ditutup"}
-            </Badge>
-          </div>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
@@ -524,7 +509,7 @@ function BelajarContent() {
             disabled={isComposing}
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Susun jalur belajar
+            Buat rencana belajarmu
           </Button>
         </div>
       </section>
@@ -535,11 +520,11 @@ function BelajarContent() {
           <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
             <div className="space-y-1">
               <p className="font-heading text-sm font-bold text-foreground">
-                Belum ada jalur belajar tersimpan untuk {selectedRole.name}
+                Belum ada rencana belajar untuk {selectedRole.name}
               </p>
               <p className="text-xs text-muted-foreground">
-                Klik tombol &ldquo;Susun jalur belajar&rdquo; untuk membuat
-                rencana 3 fase berdasarkan hasil Skill Gap peran ini.
+                Atur waktu belajar sesuai kesibukanmu dan buat rencana belajar
+                bertahap untuk peran ini.
               </p>
             </div>
             <Button
@@ -548,7 +533,7 @@ function BelajarContent() {
               className="shrink-0"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Susun jalur belajar
+              Buat rencana belajarmu
             </Button>
           </CardContent>
         </Card>
@@ -588,45 +573,20 @@ function BelajarContent() {
             transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className="space-y-6"
           >
-            {/* Deterministic Analysis Summary */}
-            {narrative ? (
-              <Card>
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <Target
-                        className="h-5 w-5 text-primary"
-                        aria-hidden="true"
-                      />
-                      Ringkasan Jalur Pembelajaran
-                    </CardTitle>
-                    <CardDescription>
-                      Dihitung secara deterministik dari profil kompetensi dan
-                      katalog kursus
-                    </CardDescription>
-                  </div>
-                  <AiBadge />
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <p className="rounded-2xl border border-border bg-primary-soft/45 p-4 text-sm leading-relaxed text-foreground">
+            {/* B. Ringkasan Learning Path (includes concise narrative if present) */}
+            {isPathMatchingSelectedRole && displayedPath ? (
+              <div className="space-y-3">
+                {narrative ? (
+                  <p className="border-l-2 border-primary pl-3.5 text-sm leading-relaxed text-muted-foreground">
                     {narrative.summary}
                   </p>
-                  <ul className="space-y-1.5 text-xs text-muted-foreground">
-                    {narrative.highlights.map((hl) => (
-                      <li key={hl}>• {hl}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            ) : null}
-
-            {/* B. Ringkasan Learning Path */}
-            {isPathMatchingSelectedRole && displayedPath ? (
-              <LearningSummaryCards
-                stats={progressStats}
-                hoursPerWeek={displayedPath.hoursPerWeek}
-                totalWeeks={displayedPath.totalWeeks}
-              />
+                ) : null}
+                <LearningSummaryCards
+                  stats={progressStats}
+                  hoursPerWeek={displayedPath.hoursPerWeek}
+                  totalWeeks={displayedPath.totalWeeks}
+                />
+              </div>
             ) : null}
 
             {/* C. Timeline Learning Path (3 Fase) */}
@@ -651,12 +611,12 @@ function BelajarContent() {
                 />
               )
             ) : (
-              <EmptyState
-                title={`Jalur belajar untuk ${selectedRole.name} belum disusun`}
-                description="Atur jam belajar mingguan dan prioritasmu untuk menyusun timeline 3 fase secara otomatis."
-                actionLabel="Susun jalur belajar"
-                onAction={() => setComposeOpen(true)}
-              />
+                <EmptyState
+                  title={`Rencana belajar untuk ${selectedRole.name} belum dibuat`}
+                  description="Atur waktu belajar sesuai kesibukanmu untuk menyusun langkah belajar bertahap."
+                  actionLabel="Buat rencana belajarmu"
+                  onAction={() => setComposeOpen(true)}
+                />
             )}
 
             {/* D. Rekomendasi Materi */}
@@ -675,12 +635,11 @@ function BelajarContent() {
               roleName={selectedRole.name}
             />
 
-            {/* Shortcut Links to Integrated Pages */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs">
               <span className="text-muted-foreground">
                 Ingin memperbarui level skill atau melihat detail gap terbaru?
               </span>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-4">
                 <Link
                   href={`/skill-gap?roleId=${encodeURIComponent(selectedRole.id)}`}
                   className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-primary hover:underline"

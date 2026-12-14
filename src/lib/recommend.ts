@@ -95,13 +95,13 @@ export function scheduleItemsIntoWeeks(
 }
 
 function buildItemReason(resource: Resource, gap: SkillGapItem): string {
-  const weightLabel =
+  const priorityNote =
     gap.weight === 3
-      ? "Penting"
+      ? "prioritas utama"
       : gap.weight === 2
-        ? "Cukup penting"
-        : "Pelengkap";
-  return `Menutup gap prioritas ${gap.skillName} dari level ${gap.currentLevel} ke ${gap.requiredLevel} (bobot ${weightLabel}, gap berbobot ${gap.weightedGap}).`;
+        ? "cukup penting"
+        : "pelengkap";
+  return `Membantumu meningkatkan ${gap.skillName} dari level ${gap.currentLevel} ke ${gap.requiredLevel} (${priorityNote}).`;
 }
 
 /**

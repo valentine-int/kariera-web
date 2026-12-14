@@ -143,7 +143,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
   // Force clean light theme palette on public profile route
   return (
     <div className="min-h-screen bg-[#EEF2F9] text-[#1E2530]">
-      <header className="border-b border-[#E4EAF4] bg-[#FFFFFF]">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-[#E4EAF4] bg-[#FFFFFF]/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <Link
             href="/"
@@ -177,7 +177,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-24 pb-8 sm:px-6">
         {!mounted ? (
           <PageSkeleton />
         ) : !resolved ? (
@@ -192,112 +192,125 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
           />
         ) : (
           <>
-            {/* Profile Header Card */}
-            <Card className="border-[#E4EAF4] bg-[#FFFFFF] text-[#1E2530]">
-              <CardContent className="space-y-4 p-5 sm:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge className="border-[#E4EAF4] bg-[#E4EAF4] text-[#1F3A6E]">
-                        {ROLE_MAP[resolved.user.primaryRoleId]?.name ??
-                          "Mahasiswa"}
-                      </Badge>
-                      <Badge className="border-[#E4EAF4] bg-[#FFFFFF] text-[#6B7280]">
-                        @{resolved.user.username}
-                      </Badge>
+            {/* Editorial Personal Profile Header */}
+            <section className="rounded-xl border border-[#E4EAF4] bg-[#FFFFFF] p-6 sm:p-8">
+              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+                <div className="min-w-0 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <span className="text-[#1F3A6E]">
+                      {ROLE_MAP[resolved.user.primaryRoleId]?.name ?? "Mahasiswa"}
+                    </span>
+                    <span className="text-[#6B7280]" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="text-[#6B7280]">
+                      @{resolved.user.username}
+                    </span>
+                  </div>
+
+                  <h1 className="font-heading text-3xl font-bold tracking-tight text-[#1E2530] sm:text-4xl">
+                    {resolved.user.name}
+                  </h1>
+
+                  {resolved.user.university || resolved.user.major ? (
+                    <p className="text-sm font-medium text-[#6B7280]">
+                      {[
+                        resolved.user.university,
+                        resolved.user.major,
+                        resolved.user.semester
+                          ? `Semester ${resolved.user.semester}`
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  ) : null}
+
+                  {resolved.user.bio ? (
+                    <p className="max-w-2xl pt-1 text-sm leading-relaxed text-[#1E2530]">
+                      {resolved.user.bio}
+                    </p>
+                  ) : null}
+
+                  {resolved.user.interests.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {resolved.user.interests.map((interest) => (
+                        <Badge
+                          key={interest}
+                          className="border-[#E4EAF4] bg-[#EEF2F9] text-[#1F3A6E]"
+                        >
+                          {interest}
+                        </Badge>
+                      ))}
                     </div>
-
-                    <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[#1E2530] sm:text-3xl">
-                      {resolved.user.name}
-                    </h1>
-
-                    {resolved.user.university || resolved.user.major ? (
-                      <p className="text-sm font-medium text-[#6B7280]">
-                        {[
-                          resolved.user.university,
-                          resolved.user.major,
-                          resolved.user.semester
-                            ? `Semester ${resolved.user.semester}`
-                            : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    ) : null}
-
-                    {resolved.user.bio ? (
-                      <p className="max-w-2xl text-sm leading-relaxed text-[#1E2530]">
-                        {resolved.user.bio}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleCopyLink}
-                      className="border-[#E4EAF4] bg-[#FFFFFF] text-[#1E2530] hover:bg-[#E4EAF4]"
-                    >
-                      {copied ? (
-                        <Check className="h-4 w-4 text-[#0F4C81]" aria-hidden="true" />
-                      ) : (
-                        <Copy className="h-4 w-4 text-[#1F3A6E]" aria-hidden="true" />
-                      )}
-                      {copied ? "Tersalin" : "Salin tautan"}
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={handleShare}
-                      className="bg-[#1F3A6E] text-white hover:bg-[#16294D]"
-                    >
-                      <Share2 className="h-4 w-4" aria-hidden="true" />
-                      Bagikan
-                    </Button>
-                  </div>
+                  ) : null}
                 </div>
 
-                {/* Owner-only visibility toggle */}
-                {resolved.isOwner ? (
-                  <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E4EAF4] bg-[#EEF2F9] p-4 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-                      {resolved.user.isPublicPortfolio ? (
-                        <Globe className="h-4 w-4 shrink-0 text-[#0F4C81]" aria-hidden="true" />
-                      ) : (
-                        <Lock className="h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
-                      )}
-                      <span>
-                        Visibilitas saat ini:{" "}
-                        <strong>
-                          {resolved.user.isPublicPortfolio ? "Publik" : "Privat"}
-                        </strong>{" "}
-                        (hanya terlihat olehmu sebagai pemilik)
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        togglePublicPortfolio();
-                        toast({
-                          title: "Visibilitas portofolio diperbarui",
-                          description: resolved.user.isPublicPortfolio
-                            ? "Portofolio sekarang diset Privat."
-                            : "Portofolio sekarang diset Publik.",
-                          variant: "default",
-                        });
-                      }}
-                      className="min-h-[44px] border-[#E4EAF4] bg-[#FFFFFF] text-[#1F3A6E] hover:bg-[#E4EAF4]"
-                    >
-                      {resolved.user.isPublicPortfolio
-                        ? "Ubah ke Privat"
-                        : "Aktifkan Publik"}
-                    </Button>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCopyLink}
+                    className="border-[#E4EAF4] bg-[#FFFFFF] text-[#1E2530] hover:bg-[#E4EAF4]"
+                  >
+                    {copied ? (
+                      <Check className="h-4 w-4 text-[#0F4C81]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4 text-[#1F3A6E]" aria-hidden="true" />
+                    )}
+                    {copied ? "Tersalin" : "Salin tautan"}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleShare}
+                    className="bg-[#1F3A6E] text-white hover:bg-[#16294D]"
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    Bagikan
+                  </Button>
+                </div>
+              </div>
+
+              {/* Owner-only visibility toggle */}
+              {resolved.isOwner ? (
+                <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#E4EAF4] pt-5 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                    {resolved.user.isPublicPortfolio ? (
+                      <Globe className="h-4 w-4 shrink-0 text-[#0F4C81]" aria-hidden="true" />
+                    ) : (
+                      <Lock className="h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+                    )}
+                    <span>
+                      Visibilitas saat ini:{" "}
+                      <strong>
+                        {resolved.user.isPublicPortfolio ? "Publik" : "Privat"}
+                      </strong>{" "}
+                      (hanya terlihat olehmu sebagai pemilik)
+                    </span>
                   </div>
-                ) : null}
-              </CardContent>
-            </Card>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      togglePublicPortfolio();
+                      toast({
+                        title: "Visibilitas portofolio diperbarui",
+                        description: resolved.user.isPublicPortfolio
+                          ? "Portofolio sekarang diset Privat."
+                          : "Portofolio sekarang diset Publik.",
+                        variant: "default",
+                      });
+                    }}
+                    className="min-h-[44px] border-[#E4EAF4] bg-[#FFFFFF] text-[#1F3A6E] hover:bg-[#E4EAF4]"
+                  >
+                    {resolved.user.isPublicPortfolio
+                      ? "Ubah ke Privat"
+                      : "Aktifkan Publik"}
+                  </Button>
+                </div>
+              ) : null}
+            </section>
 
             {/* Private vs Public Content */}
             {!resolved.user.isPublicPortfolio ? (

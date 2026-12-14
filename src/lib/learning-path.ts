@@ -27,19 +27,19 @@ export const LEARNING_PHASES: PhaseMetadata[] = [
     phase: 1,
     title: "Fondasi",
     description:
-      "Membangun dasar teknis, alat kerja, dan konsep awal sebelum masuk ke kompetensi inti.",
+      "Mulai dari dasar teknis, alat kerja, dan konsep awal sebelum masuk ke materi inti.",
   },
   {
     phase: 2,
     title: "Inti",
     description:
-      "Menguasai skill utama dengan bobot dampak terbesar terhadap kesiapan peran target.",
+      "Pelajari kemampuan utama yang paling berpengaruh pada kesiapanmu di peran ini.",
   },
   {
     phase: 3,
     title: "Proyek dan Sertifikasi",
     description:
-      "Menerapkan kemampuan melalui proyek praktik, pengujian, dan kesiapan profesional.",
+      "Terapkan apa yang sudah kamu pelajari lewat proyek nyata dan penguatan kesiapan kerja.",
   },
 ];
 
@@ -205,10 +205,10 @@ function buildRecommendationReason(
       .slice(1)
       .map((g) => g.skillName)
       .join(", ");
-    return `Menutup gap prioritas ${primary.skillName} (level ${primary.currentLevel} → ${primary.requiredLevel}, bobot ${weightLabel}) sekaligus mengembangkan ${others}.`;
+    return `Membantumu meningkatkan ${primary.skillName} (dari level ${primary.currentLevel} ke ${primary.requiredLevel}) sekaligus melatih ${others}.`;
   }
 
-  return `Menutup gap ${primary.skillName} dari level ${primary.currentLevel} menuju level ${primary.requiredLevel} (prioritas ${weightLabel}, skor gap ${primary.weightedGap}).`;
+  return `Cocok untuk meningkatkan ${primary.skillName} dari level ${primary.currentLevel} menuju level ${primary.requiredLevel} (${primary.gapCategory ?? weightLabel}).`;
 }
 
 function isResourceAllowedByPreferences(

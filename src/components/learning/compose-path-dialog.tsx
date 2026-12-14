@@ -92,10 +92,10 @@ export function ComposePathDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>Susun Jalur Belajar Otomatis</DialogTitle>
+          <DialogTitle>Buat rencana belajarmu</DialogTitle>
           <DialogDescription>
-            Sistem akan memetakan hasil Skill Gap kamu ke katalog kursus secara
-            deterministik dalam 3 fase pembelajaran.
+            Atur waktu belajar sesuai kesibukanmu, lalu kami susunkan materi
+            yang paling cocok untuk kemampuan yang perlu kamu tingkatkan.
           </DialogDescription>
         </DialogHeader>
 
@@ -194,7 +194,7 @@ export function ComposePathDialog({
             </Button>
             <Button type="submit">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Susun jalur belajar
+              Buat rencana belajarmu
             </Button>
           </DialogFooter>
         </form>

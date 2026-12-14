@@ -69,7 +69,7 @@ function DialogContent({
   return (
     <div
       className={cn(
-        "relative max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 text-foreground shadow-lg",
+        "relative max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface p-6 text-foreground shadow-lg",
         className
       )}
       {...props}

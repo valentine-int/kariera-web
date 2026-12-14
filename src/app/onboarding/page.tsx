@@ -387,20 +387,20 @@ export default function OnboardingPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-xl sm:text-2xl">
-                  {draft.step === 1 && "Lengkapi data diri dan pendidikan"}
-                  {draft.step === 2 && "Peran apa yang kamu tuju"}
-                  {draft.step === 3 && "Nilai penguasaan skill kamu (0–5)"}
-                  {draft.step === 4 && "Tinjau profil sebelum disimpan"}
+                  {draft.step === 1 && "Kenalan dulu, yuk"}
+                  {draft.step === 2 && "Karier apa yang ingin kamu tuju?"}
+                  {draft.step === 3 && "Nilai kemampuanmu saat ini (0–5)"}
+                  {draft.step === 4 && "Cek kembali profilmu sebelum mulai"}
                 </CardTitle>
                 <CardDescription>
                   {draft.step === 1 &&
-                    "Draft otomatis tersimpan di browser sehingga aman bila halaman dimuat ulang."}
+                    "Isianmu tersimpan otomatis di browser, jadi aman kalau halaman dimuat ulang."}
                   {draft.step === 2 &&
-                    "Pilih 1 sampai 3 peran target, lalu tandai salah satu sebagai peran utama."}
+                    "Pilih 1 sampai 3 peran yang kamu minati, lalu tandai satu sebagai tujuan utama."}
                   {draft.step === 3 &&
-                    "Nilai minimal 5 skill atau gunakan simulasi unggah CV PDF untuk mempercepat pengisian."}
+                    "Nilai minimal 5 kemampuan, atau unggah CV PDF (simulasi) untuk mengisi lebih cepat."}
                   {draft.step === 4 &&
-                    "Pastikan informasi dan level awal sudah sesuai sebelum masuk ke dasbor."}
+                    "Pastikan data diri dan level awalmu sudah pas sebelum masuk ke halaman utama."}
                 </CardDescription>
               </CardHeader>
 

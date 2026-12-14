@@ -20,9 +20,10 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { JOBS, RESOURCES, ROLES, SKILLS } from "@/lib/data";
 import { useKarieraStore } from "@/lib/store";
-import { formatDateID } from "@/lib/utils";
+import { cn, formatDateID } from "@/lib/utils";
 
 interface TopbarProps {
+  sidebarCollapsed?: boolean;
   onOpenMobileDrawer: () => void;
 }
 
@@ -33,7 +34,10 @@ interface SearchMatch {
   href: string;
 }
 
-export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
+export function Topbar({
+  sidebarCollapsed = false,
+  onOpenMobileDrawer,
+}: TopbarProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const { toast } = useToast();
@@ -156,7 +160,7 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
     setAvatarOpen(false);
     toast({
       title: "Data demo dikembalikan",
-      description: "Profil Rani, skor 62, dan seluruh data awal telah dipulihkan.",
+      description: "Profil Rani dan seluruh progres awalnya sudah dipulihkan.",
       variant: "success",
     });
   };
@@ -168,26 +172,31 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 backdrop-blur sm:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+    <header
+      className={cn(
+        "fixed top-0 right-0 left-0 z-30 flex h-15 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur transition-[left] duration-200 sm:px-6 lg:px-8",
+        sidebarCollapsed ? "lg:left-[72px]" : "lg:left-60"
+      )}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <button
           type="button"
           onClick={onOpenMobileDrawer}
           aria-label="Buka menu navigasi"
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-foreground transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground transition-colors hover:bg-primary-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         <Link
           href="/dashboard"
-          className="flex shrink-0 items-center gap-2 rounded-xl lg:hidden"
+          className="flex shrink-0 items-center gap-2 rounded-lg lg:hidden"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="font-heading text-base font-extrabold text-primary">
-            Kariera
+          <span className="font-heading text-sm font-extrabold tracking-tight text-primary">
+            KARIERA
           </span>
         </Link>
 
@@ -204,13 +213,13 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
               setSearchFocused(true);
             }}
             onFocus={() => setSearchFocused(true)}
-            placeholder="Cari skill, peran, kursus, atau lowongan..."
-            aria-label="Pencarian global"
-            className="flex min-h-[44px] w-full rounded-xl border border-input bg-background/70 py-2 pr-3.5 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Cari kemampuan, peran, materi, atau lowongan..."
+            aria-label="Pencarian cepat"
+            className="flex min-h-[40px] w-full rounded-lg border border-border bg-background/70 py-2 pr-3.5 pl-10 text-sm font-normal text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
           />
 
           {searchFocused && query.trim().length > 0 ? (
-            <div className="absolute top-full left-0 z-50 mt-2 w-full rounded-2xl border border-border bg-surface p-2 shadow-xl">
+            <div className="absolute top-full left-0 z-50 mt-1.5 w-full rounded-xl border border-border bg-surface p-1.5 shadow-lg">
               {searchResults.length > 0 ? (
                 <ul role="listbox" className="max-h-72 overflow-y-auto">
                   {searchResults.map((match) => (
@@ -287,7 +296,7 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
             <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface p-4 shadow-xl">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="font-heading text-sm font-bold text-foreground">
-                  Notifikasi & Tenggat
+                  Notifikasi &amp; Target
                 </h2>
                 <Link
                   href="/karier"
@@ -341,12 +350,12 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
             }}
             aria-label="Menu akun pengguna"
             aria-expanded={avatarOpen}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-left transition-colors hover:bg-primary-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-left transition-colors hover:border-primary/30 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-primary-foreground">
               {initials}
             </span>
-            <span className="hidden max-w-[120px] truncate text-sm font-semibold text-foreground md:inline">
+            <span className="hidden max-w-[130px] truncate text-xs font-semibold text-foreground md:inline">
               {user?.name ?? "Tamu"}
             </span>
           </button>
@@ -377,7 +386,7 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
                     className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground hover:bg-primary-soft"
                   >
                     <UserIcon className="h-4 w-4 text-primary" aria-hidden="true" />
-                    Pratinjau Profil Publik
+                    Lihat profil publik
                   </Link>
                 ) : null}
                 <Link
@@ -394,7 +403,7 @@ export function Topbar({ onOpenMobileDrawer }: TopbarProps) {
                   className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-foreground hover:bg-primary-soft"
                 >
                   <RotateCcw className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Reset data demo
+                  Pulihkan data demo
                 </button>
                 <button
                   type="button"

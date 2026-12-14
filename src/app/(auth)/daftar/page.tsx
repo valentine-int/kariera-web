@@ -103,7 +103,7 @@ export default function DaftarPage() {
       <CardHeader>
         <CardTitle className="text-2xl">Buat Akun Kariera</CardTitle>
         <CardDescription>
-          Petakan kesiapan skill dan susun rencana belajarmu dalam beberapa menit.
+          Kenali kemampuanmu dan susun rencana belajar dalam beberapa menit.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">

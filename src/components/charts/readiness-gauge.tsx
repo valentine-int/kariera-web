@@ -95,7 +95,7 @@ export function ReadinessGauge({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <span
             className={cn(
-              "font-heading font-extrabold tracking-tight text-foreground",
+              "font-heading tabular-nums font-bold tracking-tight text-foreground",
               size === "sm" ? "text-2xl" : "text-4xl"
             )}
           >

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  BookOpen,
   Clock,
   ExternalLink,
   Plus,
@@ -279,48 +278,33 @@ export function CourseRecommendations({
               return (
                 <article
                   key={resource.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-background/50 p-4 sm:p-5"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/30 sm:p-5"
                 >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="soft">{entry.difficulty}</Badge>
-                          <Badge variant={resource.cost === 0 ? "success" : "warning"}>
-                            {resource.cost === 0
-                              ? "Gratis"
-                              : formatCurrencyIDR(resource.cost)}
-                          </Badge>
-                          {isInPath ? (
-                            <Badge variant="outline">Di jalur belajar</Badge>
-                          ) : null}
-                        </div>
-                        <h3 className="font-heading text-base font-bold text-foreground">
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-1">
+                        <h3 className="font-heading text-[15px] font-semibold text-foreground">
                           {resource.title}
                         </h3>
                         <p className="text-xs text-muted-foreground">
-                          {resource.provider} · {resource.format} ·{" "}
-                          {resource.language}
+                          {resource.provider} · {entry.difficulty} ·{" "}
+                          {resource.cost === 0
+                            ? "Gratis"
+                            : formatCurrencyIDR(resource.cost)}
                         </p>
                       </div>
 
-                      <Badge variant="outline" className="shrink-0">
-                        <Clock className="h-3 w-3 text-primary" aria-hidden="true" />
+                      <span className="inline-flex shrink-0 items-center gap-1 tabular-nums text-xs font-semibold text-primary">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         {getEffectiveResourceHours(resource)} jam
-                      </Badge>
+                      </span>
                     </div>
 
-                    <div className="rounded-xl border border-border bg-surface p-3 text-xs leading-relaxed text-foreground">
-                      <span className="font-semibold text-primary">
-                        Alasan direkomendasikan:{" "}
-                      </span>
+                    <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                       {entry.reason}
-                    </div>
+                    </p>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-medium text-muted-foreground">
-                        Skill terkait:
-                      </span>
                       {resource.skills.map((s) => (
                         <Badge key={s.skillId} variant="soft">
                           {SKILL_MAP[s.skillId]?.name ?? s.skillId}
@@ -329,66 +313,52 @@ export function CourseRecommendations({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-muted-foreground">Status:</span>
-                      <Badge
-                        variant={
-                          currentStatus === "Selesai"
-                            ? "success"
-                            : currentStatus === "Sedang"
-                              ? "warning"
-                              : "outline"
-                        }
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                    {isInPath ? (
+                      <div className="min-w-[165px] flex-1 sm:flex-initial">
+                        <Select
+                          aria-label={`Ubah status ${resource.title}`}
+                          value={currentStatus}
+                          onChange={(e) =>
+                            onStatusChangeForCourse(
+                              entry,
+                              e.target.value as LearningItemStatus
+                            )
+                          }
+                        >
+                          <option value="Belum mulai">Belum mulai</option>
+                          <option value="Sedang">Sedang dipelajari</option>
+                          <option value="Selesai">Selesai</option>
+                        </Select>
+                      </div>
+                    ) : activePath ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-[44px]"
+                        onClick={() => onAddToPath(entry)}
                       >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        Tambah ke rencana
+                      </Button>
+                    ) : (
+                      <Badge variant="outline">
                         {getLearningStatusLabel(currentStatus)}
                       </Badge>
-                    </div>
+                    )}
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      {isInPath ? (
-                        <div className="min-w-[165px] flex-1 sm:flex-initial">
-                          <Select
-                            aria-label={`Ubah status ${resource.title}`}
-                            value={currentStatus}
-                            onChange={(e) =>
-                              onStatusChangeForCourse(
-                                entry,
-                                e.target.value as LearningItemStatus
-                              )
-                            }
-                          >
-                            <option value="Belum mulai">Belum mulai</option>
-                            <option value="Sedang">Sedang dipelajari</option>
-                            <option value="Selesai">Selesai</option>
-                          </Select>
-                        </div>
-                      ) : activePath ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-[44px]"
-                          onClick={() => onAddToPath(entry)}
-                        >
-                          <Plus className="h-4 w-4" aria-hidden="true" />
-                          Tambah ke jalur
-                        </Button>
-                      ) : null}
-
-                      {resource.url.trim().length > 0 ? (
-                        <a
-                          href={resource.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                          Buka materi
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      ) : null}
-                    </div>
+                    {resource.url.trim().length > 0 ? (
+                      <a
+                        href={resource.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        Buka materi
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
                   </div>
                 </article>
               );

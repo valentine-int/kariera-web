@@ -43,10 +43,10 @@ export function buildDeterministicLearningNarrative(params: {
 
   if (path.items.length === 0) {
     return {
-      summary: `Seluruh kompetensi pada peran ${role.name} sudah terpenuhi (skor kesiapan ${analysis.readinessScore}). Tidak ada materi wajib baru yang perlu dijadwalkan saat ini.`,
+      summary: `Semua kemampuan yang dibutuhkan untuk menjadi ${role.name} sudah kamu kuasai (skor kesiapan ${analysis.readinessScore}). Belum ada materi wajib baru yang perlu kamu ambil saat ini.`,
       highlights: [
-        `Skor kesiapan saat ini: ${analysis.readinessScore} (${analysis.scoreLabel}).`,
-        "Pertahankan keahlian dengan memperbarui portofolio proyek secara berkala.",
+        `Skor kesiapanmu saat ini ${analysis.readinessScore} (${analysis.scoreLabel}).`,
+        "Kamu bisa mulai melengkapi karya di portofolio atau langsung melihat lowongan yang cocok.",
       ],
     };
   }
@@ -59,23 +59,23 @@ export function buildDeterministicLearningNarrative(params: {
 
   const summary =
     missingCount > 0
-      ? `Jalur belajar ${role.name} disusun berisi ${path.items.length} materi (${path.totalHours} jam, estimasi ${path.totalWeeks} minggu pada ritme ${path.hoursPerWeek} jam/minggu) untuk menaikkan skor kesiapan ${analysis.readinessScore} (${analysis.scoreLabel}). Fokus prioritas utama: ${topNames}. Catatan: ${missingNames} belum memiliki materi di katalog.`
-      : `Jalur belajar ${role.name} disusun berisi ${path.items.length} materi (${path.totalHours} jam, estimasi ${path.totalWeeks} minggu pada ritme ${path.hoursPerWeek} jam/minggu) untuk menaikkan skor kesiapan ${analysis.readinessScore} (${analysis.scoreLabel}). Fokus prioritas utama: ${topNames}.`;
+      ? `Rencana belajarmu untuk menjadi ${role.name} berisi ${path.items.length} materi (${path.totalHours} jam, sekitar ${path.totalWeeks} minggu dengan jadwal ${path.hoursPerWeek} jam per minggu). Fokus utamamu ada pada ${topNames}. Catatan: materi untuk ${missingNames} belum tersedia di katalog.`
+      : `Rencana belajarmu untuk menjadi ${role.name} berisi ${path.items.length} materi (${path.totalHours} jam, sekitar ${path.totalWeeks} minggu dengan jadwal ${path.hoursPerWeek} jam per minggu). Fokus utamamu dimulai dari ${topNames}.`;
 
   const phase1Count = path.items.filter((i) => i.phase === 1).length;
   const phase2Count = path.items.filter((i) => i.phase === 2).length;
   const phase3Count = path.items.filter((i) => i.phase === 3).length;
 
   const highlights: string[] = [
-    `Distribusi fase: Fondasi (${phase1Count} materi), Inti (${phase2Count} materi), Proyek & Sertifikasi (${phase3Count} materi).`,
+    `Pembagian tahapan: Fondasi (${phase1Count} materi), Inti (${phase2Count} materi), Proyek & Sertifikasi (${phase3Count} materi).`,
     topGaps[0]
-      ? `Prioritas #1: ${topGaps[0].skillName} (level ${topGaps[0].currentLevel} → ${topGaps[0].requiredLevel}, skor gap ${topGaps[0].weightedGap}).`
-      : `Seluruh skill peran ${ROLE_MAP[role.id]?.name ?? role.name} sudah sesuai standar.`,
+      ? `Prioritas pertamamu adalah ${topGaps[0].skillName}, dari level ${topGaps[0].currentLevel} menuju level ${topGaps[0].requiredLevel}.`
+      : `Semua kemampuan untuk ${ROLE_MAP[role.id]?.name ?? role.name} sudah memenuhi standar.`,
   ];
 
   if (missingCount > 0) {
     highlights.push(
-      `Skill tanpa materi katalog (${missingNames}) perlu dipelajari melalui referensi eksternal atau praktik proyek tim.`
+      `Untuk ${missingNames} yang belum memiliki materi belajar di katalog, kamu bisa mempelajarinya lewat referensi tambahan atau proyek tim.`
     );
   }
 
@@ -108,7 +108,7 @@ export function improveText(params: {
 
     return {
       suggestion: base.slice(0, 500),
-      note: "Draf deskripsi dibuat dari judul, tipe item, dan skill tertaut (maks. 500 karakter).",
+      note: "Draf deskripsi dibuat dari judul, tipe karya, dan skill yang kamu pilih.",
     };
   }
 
@@ -121,14 +121,14 @@ export function improveText(params: {
   const suffix =
     skillNames.length > 0 &&
     !skillNames.some((s) => body.toLowerCase().includes(s.toLowerCase()))
-      ? ` Penerapan utama mencakup ${skillNames.slice(0, 3).join(", ")}.`
+      ? ` Dalam pengerjaannya, fokus utama mencakup ${skillNames.slice(0, 3).join(", ")}.`
       : body.length < 140
-        ? " Hasil kerja terdokumentasi dengan jelas serta siap ditinjau sebagai bukti kompetensi."
+        ? " Proses dan hasilnya sudah terdokumentasi dengan rapi untuk ditunjukkan kepada perekrut."
         : "";
 
   const combined = `${body}${suffix}`.trim().slice(0, 500);
   return {
     suggestion: combined,
-    note: "Struktur kalimat dirapikan dan diperjelas agar menonjolkan kontribusi serta bukti kompetensi.",
+    note: "Kalimat dirapikan agar peran, proses, dan hasil karyamu lebih mudah dipahami.",
   };
 }

@@ -61,7 +61,7 @@ function TabsList({
     <div
       role="tablist"
       className={cn(
-        "inline-flex min-h-[44px] flex-wrap items-center gap-1 rounded-xl border border-border bg-primary-soft/60 p-1",
+        "inline-flex min-h-[44px] flex-wrap items-center gap-1 rounded-lg border border-border bg-surface p-1",
         className
       )}
       {...props}
@@ -91,10 +91,10 @@ function TabsTrigger({
       data-state={isActive ? "active" : "inactive"}
       onClick={() => ctx.onValueChange(value)}
       className={cn(
-        "inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isActive
-          ? "bg-surface text-primary shadow-xs"
-          : "text-muted-foreground hover:text-foreground",
+          ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+          : "text-muted-foreground hover:bg-primary-soft/50 hover:text-foreground",
         className
       )}
       {...props}

@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Bookmark,
   BookmarkCheck,
-  Briefcase,
   CheckCircle2,
   Clock,
   Filter,
@@ -352,26 +351,16 @@ function LowonganContent() {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:flex-row lg:items-center lg:p-6">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="soft">
-              <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-              Job Matching
-            </Badge>
-            <Badge variant="outline">
-              Menampilkan {filteredMatches.length} dari {JOBS.length} lowongan
-            </Badge>
-          </div>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Lowongan Kerja &amp; Magang
-          </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Diurutkan otomatis dari skor kecocokan tertinggi terhadap profil
-            skill kamu saat ini.
+    <div className="space-y-8">
+      {/* Header — Clean Job Discovery Header */}
+      <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold tabular-nums text-primary">
+            {filteredMatches.length} dari {JOBS.length} lowongan tersedia
           </p>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Lowongan yang cocok untukmu
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -385,16 +374,16 @@ function LowonganContent() {
             Filter
           </Button>
 
-          <div className="inline-flex rounded-xl border border-border bg-background p-1">
+          <div className="inline-flex rounded-lg border border-border bg-surface p-1">
             <button
               type="button"
               onClick={() => setViewMode("kartu")}
               aria-label="Tampilan kartu"
               className={cn(
-                "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold",
+                "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
                 viewMode === "kartu"
-                  ? "bg-surface text-primary shadow-xs"
-                  : "text-muted-foreground"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               <LayoutGrid className="h-4 w-4" aria-hidden="true" />
@@ -405,10 +394,10 @@ function LowonganContent() {
               onClick={() => setViewMode("tabel")}
               aria-label="Tampilan tabel"
               className={cn(
-                "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold",
+                "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
                 viewMode === "tabel"
-                  ? "bg-surface text-primary shadow-xs"
-                  : "text-muted-foreground"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               <Table2 className="h-4 w-4" aria-hidden="true" />
@@ -480,17 +469,12 @@ function LowonganContent() {
 
             return (
               <Card key={job.id} className="flex flex-col justify-between">
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="soft">
-                          {ROLE_MAP[job.roleId]?.name ?? job.roleId}
-                        </Badge>
-                        {isClosed ? (
-                          <Badge variant="danger">Ditutup</Badge>
-                        ) : null}
-                      </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-xs text-muted-foreground">
+                        {job.company} · {ROLE_MAP[job.roleId]?.name ?? job.roleId}
+                      </p>
                       <CardTitle className="text-lg">
                         <Link
                           href={`/lowongan/${job.id}`}
@@ -499,7 +483,11 @@ function LowonganContent() {
                           {job.title}
                         </Link>
                       </CardTitle>
-                      <CardDescription>{job.company}</CardDescription>
+                      {isClosed ? (
+                        <Badge variant="danger" className="mt-1">
+                          Ditutup
+                        </Badge>
+                      ) : null}
                     </div>
 
                     <MatchRing score={match.matchScore} />
@@ -507,25 +495,20 @@ function LowonganContent() {
                 </CardHeader>
 
                 <CardContent className="space-y-3">
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {job.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 text-xs">
-                    <Badge variant="outline">{job.location}</Badge>
-                    <Badge variant="outline">{job.workMode}</Badge>
-                    <Badge variant="outline">{job.type}</Badge>
-                    <Badge variant="outline">{job.level}</Badge>
-                  </div>
-
-                  {salaryText ? (
-                    <p className="text-xs font-semibold text-foreground">
-                      {salaryText}{" "}
-                      <span className="font-normal text-muted-foreground">
-                        / bulan
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>
+                      {job.location} · {job.workMode} · {job.type}
+                    </span>
+                    {salaryText ? (
+                      <span className="tabular-nums font-semibold text-foreground">
+                        {salaryText}/bln
                       </span>
-                    </p>
-                  ) : null}
+                    ) : null}
+                  </div>
 
                   {match.matchScore < 40 ? (
                     <p className="rounded-xl border border-warning/30 bg-warning-soft/45 px-3 py-2 text-xs text-warning">
@@ -665,8 +648,8 @@ function LowonganContent() {
             Hampir cocok
           </CardTitle>
           <CardDescription>
-            Lowongan yang hanya membutuhkan peningkatan 1–2 skill beserta
-            estimasi jam belajar dari katalog kursus
+            Lowongan yang hanya perlu sedikit peningkatan (1–2 kemampuan lagi)
+            beserta perkiraan waktu belajarnya
           </CardDescription>
         </CardHeader>
         <CardContent>
