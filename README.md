@@ -2,7 +2,7 @@
 
 KARIERA adalah prototype platform pengembangan karier dan kompetensi untuk membantu mahasiswa mengenali skill gap, memahami kompetensi yang dibutuhkan role tujuan, merencanakan pembelajaran, membangun portofolio, dan mengeksplorasi peluang kerja.
 
-> **Status:** Prototype frontend dalam pengembangan. Checkpoint implementasi terakhir mencakup foundation, UI/layout, landing page, autentikasi demo, onboarding, dashboard, Skill Gap Analysis, dan Competency Mapping.
+> **Status:** Prototype frontend dalam pengembangan. Checkpoint implementasi terakhir mencakup foundation, UI/layout, landing page, autentikasi demo, onboarding, dashboard, Skill Gap Analysis, Competency Mapping, serta Learning Path & Learning Recommendation (`/belajar`).
 
 ## Daftar Isi
 - [Tujuan](#tujuan-project)
@@ -37,7 +37,7 @@ KARIERA bertujuan membantu pengguna:
 | Dashboard | Readiness, skill gap, progres belajar, dan job match demo | Selesai |
 | Skill Gap Analysis | Perbandingan skill dengan kebutuhan role | Selesai |
 | Competency Mapping | Radar, heatmap, daftar kompetensi, detail skill | Selesai |
-| Learning Path & Recommendation | Rekomendasi belajar berdasarkan skill gap | Belum dikerjakan |
+| Learning Path & Recommendation | Rekomendasi belajar berdasarkan skill gap, timeline 3 fase, status & urutan | Selesai |
 | Portfolio & Public Profile | CRUD portofolio dan halaman publik | Belum dikerjakan |
 | Career Tracking | Goal, milestone, dan application tracker | Belum dikerjakan |
 | Job Matching | Daftar/detail lowongan dan penjelasan kecocokan | Belum dikerjakan sebagai halaman lengkap |
@@ -94,6 +94,7 @@ kariera-web/
 ├── src/
 │   ├── app/
 │   │   ├── (app)/
+│   │   │   ├── belajar/
 │   │   │   ├── dashboard/
 │   │   │   ├── skill-gap/
 │   │   │   └── kompetensi/
@@ -106,9 +107,10 @@ kariera-web/
 │   ├── components/
 │   │   ├── charts/
 │   │   ├── layout/
+│   │   ├── learning/
 │   │   └── ui/
 │   ├── data/                    # JSON seed data
-│   ├── lib/                     # Scoring, matching, store, storage, helpers
+│   ├── lib/                     # Scoring, matching, learning-path, mock-ai, store, storage, helpers
 │   └── types/
 ├── tests/
 ├── package.json
@@ -151,10 +153,10 @@ npm run build
 | `npm run test` | Menjalankan unit test |
 | `npm run build` | Memastikan production build berhasil |
 
-Hasil terakhir yang dilaporkan pada checkpoint Skill Gap & Competency Mapping:
+Hasil terakhir yang dilaporkan pada checkpoint M5 (Learning Path & Learning Recommendation):
 - ESLint: lolos.
 - TypeScript typecheck: lolos.
-- Unit test: 12/12 lolos.
+- Unit test: 19/19 lolos (`tests/scoring.test.ts`, `tests/matching.test.ts`, `tests/learning-path.test.ts`).
 - Production build: lolos.
 
 Jalankan ulang seluruh pemeriksaan setelah ada perubahan kode; hasil di atas bukan jaminan untuk perubahan berikutnya.
@@ -167,7 +169,7 @@ Jalankan ulang seluruh pemeriksaan setelah ada perubahan kode; hasil di atas buk
 |---|---|---|
 | M0 — Fondasi | Setup, design tokens, layout dasar, seed data, types, scoring, tests | Fondasi selesai |
 | M1 — Inti | Landing, auth demo, onboarding, dashboard, Skill Gap, Kompetensi (F0–F3) | Fitur inti yang tercantum sudah diimplementasikan |
-| M2 — Belajar & Portofolio | Learning recommendation/path, portofolio, halaman publik (F4–F5) | Belum selesai |
+| M2 — Belajar & Portofolio | Learning recommendation/path, portofolio, halaman publik (F4–F5) | Sebagian selesai (Belajar `/belajar` selesai; Portofolio & Halaman Publik belum selesai) |
 | M3 — Karier & Lowongan | Career tracker dan job matching (F6–F7) | Belum selesai |
 | M4 — Multi-peran | Dashboard universitas dan perusahaan (F8–F9) | Ditunda untuk demo MVP; route placeholder mengikuti keputusan build |
 | M5 — Polish & Deploy | Aksesibilitas, performa, empty/error state, SEO, uji responsif, deployment Vercel, dokumentasi | Belum selesai |
@@ -182,9 +184,9 @@ Selama pengerjaan, label M0, M2, M3, M4, dan M5 pernah dipakai sebagai pemecahan
 | M2 — UI Components & App Layout | Penyelesaian komponen/layout yang termasuk PRD M0 — Fondasi |
 | M3 — Landing, Auth, Onboarding, Dashboard | Bagian dari PRD M1 — Inti |
 | M4 — Skill Gap & Competency Mapping | Melengkapi cakupan PRD M1 — Inti |
-| M5 — Learning Path (rencana berikutnya) | Baru bagian awal PRD M2 — Belajar & Portofolio; portofolio dan halaman publik masih harus dikerjakan |
+| M5 — Learning Path & Recommendation | Bagian modul Belajar pada PRD M2 — Belajar & Portofolio; Portofolio & Halaman Publik masih harus dikerjakan |
 
-Dengan demikian, berdasarkan laporan implementasi yang tersedia, posisi project secara resmi adalah **PRD M0 selesai dan PRD M1 telah diimplementasikan**. Berikutnya adalah **PRD M2 — Belajar & Portofolio**, bukan PRD M5.
+Dengan demikian, berdasarkan laporan implementasi yang tersedia, posisi project secara resmi adalah **PRD M0 dan PRD M1 selesai, sedangkan PRD M2 — Belajar & Portofolio sedang berjalan** (fitur Belajar selesai, Portofolio dan Halaman Publik berikutnya).
 
 
 ## Workflow Git

@@ -21,6 +21,19 @@ export type ResourceFormat =
 
 export type LearningItemStatus = "Belum mulai" | "Sedang" | "Selesai";
 
+export type LearningPriorityMode =
+  | "prioritas_tertinggi"
+  | "cepat_selesai"
+  | "seimbang";
+
+export type LearningMaterialPreference =
+  | "semua"
+  | "video"
+  | "artikel"
+  | "proyek";
+
+export type CourseDifficultyLevel = "Pemula" | "Menengah" | "Lanjutan";
+
 export type PortfolioItemType =
   | "Proyek"
   | "Sertifikat"
@@ -192,6 +205,7 @@ export interface LearningPathItem {
   id: string;
   resourceId: string;
   skillId: string;
+  coveredSkillIds?: string[];
   phase: 1 | 2 | 3;
   status: LearningItemStatus;
   reason: string;
@@ -204,6 +218,9 @@ export interface LearningPath {
   hoursPerWeek: number;
   totalHours: number;
   totalWeeks: number;
+  priorityMode?: LearningPriorityMode;
+  materialPreference?: LearningMaterialPreference;
+  narrativeSummary?: string;
   items: LearningPathItem[];
   missingCourseSkillIds: string[];
   createdAt: string;

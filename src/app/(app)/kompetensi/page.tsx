@@ -767,7 +767,7 @@ function KompetensiContent() {
                   {activeSkillResources.map((res) => (
                     <Link
                       key={res.id}
-                      href="/belajar"
+                      href={`/belajar?roleId=${encodeURIComponent(selectedRoleId)}&q=${encodeURIComponent(res.title)}`}
                       className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/60 p-3 text-xs transition-colors hover:bg-primary-soft/50"
                     >
                       <div className="min-w-0">

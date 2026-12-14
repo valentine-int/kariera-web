@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { JOBS, RESOURCE_MAP, RESOURCES, ROLE_MAP, ROLES, SKILL_MAP } from "@/lib/data";
+import { calculateLearningProgress } from "@/lib/learning-path";
 import { matchAllJobs } from "@/lib/matching";
 import { calculateGapAnalysis } from "@/lib/scoring";
 import { useKarieraStore } from "@/lib/store";
@@ -73,21 +74,21 @@ export default function DashboardPage() {
   }, [learningPaths, activeLearningPathId]);
 
   const learningStats = React.useMemo(() => {
-    if (!activeLearningPath || activeLearningPath.items.length === 0) {
-      return { completed: 0, total: 0, percent: 0, nextResourceTitle: null as string | null };
-    }
-    const completed = activeLearningPath.items.filter(
-      (i) => i.status === "Selesai"
-    ).length;
-    const total = activeLearningPath.items.length;
-    const percent = Math.round((completed / total) * 100);
-    const nextItem = activeLearningPath.items.find(
-      (i) => i.status !== "Selesai"
-    );
+    const base = calculateLearningProgress(activeLearningPath, RESOURCE_MAP);
+    const nextItem = activeLearningPath?.items.find(
+      (i) => i.status === "Sedang"
+    ) ?? activeLearningPath?.items.find((i) => i.status !== "Selesai");
     const nextResourceTitle = nextItem
       ? RESOURCE_MAP[nextItem.resourceId]?.title ?? null
       : null;
-    return { completed, total, percent, nextResourceTitle };
+    return {
+      ...base,
+      nextResourceTitle,
+      totalWeeks: activeLearningPath?.totalWeeks ?? 0,
+      roleName: activeLearningPath
+        ? ROLE_MAP[activeLearningPath.roleId]?.name ?? activeLearningPath.roleId
+        : null,
+    };
   }, [activeLearningPath]);
 
   const topJobs = React.useMemo(
@@ -331,6 +332,12 @@ export default function DashboardPage() {
                 </span>
               </div>
               <Progress value={learningStats.percent} />
+              {learningStats.total > 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {learningStats.inProgress} sedang dipelajari ·{" "}
+                  {learningStats.totalHours} jam (~{learningStats.totalWeeks} minggu)
+                </p>
+              ) : null}
               <Link
                 href="/belajar"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"

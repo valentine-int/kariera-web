@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { JOB_MAP, RESOURCE_MAP, ROLE_MAP, SKILL_MAP } from "@/lib/data";
+import { recalculatePathTotals } from "@/lib/learning-path";
 import { calculateGapAnalysis } from "@/lib/scoring";
 import {
   clearAppState,
@@ -20,6 +21,7 @@ import type {
   CareerMilestone,
   LearningItemStatus,
   LearningPath,
+  LearningPathItem,
   OnboardingDraft,
   PortfolioItem,
   UserAccount,
@@ -48,6 +50,7 @@ interface KarieraStore extends AppState {
   updateSkillLevel: (skillId: string, selfLevel: number) => void;
   runAndSaveAnalysis: (roleId: string, narrativeSummary?: string) => AnalysisSnapshot | null;
   saveLearningPath: (path: LearningPath) => void;
+  setActiveLearningPath: (pathId: string) => void;
   updateLearningItemStatus: (
     pathId: string,
     itemId: string,
@@ -55,6 +58,8 @@ interface KarieraStore extends AppState {
     confirmLevelBoost?: boolean
   ) => void;
   reorderLearningItems: (pathId: string, itemIds: string[]) => void;
+  updateLearningPathItems: (pathId: string, items: LearningPathItem[]) => void;
+  addCourseToLearningPath: (pathId: string, item: LearningPathItem) => void;
   addPortfolioItem: (
     item: Omit<PortfolioItem, "id" | "createdAt">
   ) => PortfolioItem | null;
@@ -387,17 +392,45 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
       `${path.items.length} materi terjadwal dalam ${path.totalWeeks} minggu.`,
       path.id
     );
+    const updatedUser = state.user
+      ? {
+          ...state.user,
+          preferences: {
+            ...state.user.preferences,
+            hoursPerWeek: path.hoursPerWeek,
+          },
+        }
+      : null;
+
     const next = persist({
       ...state,
-      learningPaths: [path, ...state.learningPaths],
+      user: updatedUser,
+      learningPaths: [
+        path,
+        ...state.learningPaths.filter((lp) => lp.id !== path.id),
+      ].slice(0, 10),
       activeLearningPathId: path.id,
       activities: [activity, ...state.activities],
     });
     set(next);
   },
 
+  setActiveLearningPath: (pathId) => {
+    const state = get();
+    if (!state.learningPaths.some((lp) => lp.id === pathId)) return;
+    const next = persist({
+      ...state,
+      activeLearningPathId: pathId,
+    });
+    set(next);
+  },
+
   updateLearningItemStatus: (pathId, itemId, status, confirmLevelBoost = false) => {
     const state = get();
+    const previousItem = state.learningPaths
+      .find((lp) => lp.id === pathId)
+      ?.items.find((it) => it.id === itemId);
+
     const updatedPaths = state.learningPaths.map((lp) => {
       if (lp.id !== pathId) return lp;
       return {
@@ -436,18 +469,32 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
       }
     }
 
-    const activities =
-      status === "Selesai" && targetItem
-        ? [
-            createActivity(
-              "belajar",
-              `Menyelesaikan materi ${RESOURCE_MAP[targetItem.resourceId]?.title ?? targetItem.resourceId}`,
-              `Progres jalur belajar diperbarui.`,
-              targetItem.resourceId
-            ),
-            ...state.activities,
-          ]
-        : state.activities;
+    let activities = state.activities;
+    if (targetItem && previousItem?.status !== status) {
+      const courseTitle =
+        RESOURCE_MAP[targetItem.resourceId]?.title ?? targetItem.resourceId;
+      if (status === "Selesai") {
+        activities = [
+          createActivity(
+            "belajar",
+            `Menyelesaikan materi ${courseTitle}`,
+            "Progres jalur belajar diperbarui.",
+            targetItem.resourceId
+          ),
+          ...state.activities,
+        ];
+      } else if (status === "Sedang") {
+        activities = [
+          createActivity(
+            "belajar",
+            `Mulai mempelajari ${courseTitle}`,
+            "Status materi diperbarui menjadi Sedang dipelajari.",
+            targetItem.resourceId
+          ),
+          ...state.activities,
+        ];
+      }
+    }
 
     const next = persist({
       ...state,
@@ -472,6 +519,67 @@ export const useKarieraStore = create<KarieraStore>((set, get) => ({
     const next = persist({
       ...state,
       learningPaths: updatedPaths,
+    });
+    set(next);
+  },
+
+  updateLearningPathItems: (pathId, items) => {
+    const state = get();
+    const updatedPaths = state.learningPaths.map((lp) => {
+      if (lp.id !== pathId) return lp;
+      const { totalHours, totalWeeks } = recalculatePathTotals(
+        items,
+        lp.hoursPerWeek,
+        RESOURCE_MAP
+      );
+      return {
+        ...lp,
+        items,
+        totalHours,
+        totalWeeks,
+      };
+    });
+
+    const next = persist({
+      ...state,
+      learningPaths: updatedPaths,
+    });
+    set(next);
+  },
+
+  addCourseToLearningPath: (pathId, item) => {
+    const state = get();
+    const updatedPaths = state.learningPaths.map((lp) => {
+      if (lp.id !== pathId) return lp;
+      if (lp.items.some((existing) => existing.resourceId === item.resourceId)) {
+        return lp;
+      }
+      const nextItems = [...lp.items, item];
+      const { totalHours, totalWeeks } = recalculatePathTotals(
+        nextItems,
+        lp.hoursPerWeek,
+        RESOURCE_MAP
+      );
+      return {
+        ...lp,
+        items: nextItems,
+        totalHours,
+        totalWeeks,
+      };
+    });
+
+    const courseTitle = RESOURCE_MAP[item.resourceId]?.title ?? item.resourceId;
+    const activity = createActivity(
+      "belajar",
+      `Menambahkan ${courseTitle} ke jalur belajar`,
+      "Materi baru ditambahkan dari katalog rekomendasi.",
+      item.resourceId
+    );
+
+    const next = persist({
+      ...state,
+      learningPaths: updatedPaths,
+      activities: [activity, ...state.activities],
     });
     set(next);
   },
